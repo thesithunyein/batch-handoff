@@ -6,6 +6,8 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "day2": "node scripts/day2.mjs",
+    "deploy:day2": "node scripts/deploy-day2.mjs",
     "setup": "node scripts/testnet.mjs setup",
     "verify": "node scripts/testnet.mjs verify",
     "transfer": "node scripts/testnet.mjs transfer"

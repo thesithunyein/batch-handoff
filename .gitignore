@@ -2,6 +2,7 @@
 !.env.example
 .tools/
 .tools-transfer.json
+day2.local.json
 node_modules/
 dist/
 target/

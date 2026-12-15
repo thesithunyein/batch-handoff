@@ -1,6 +1,12 @@
 [workspace]
 resolver = "2"
-members = []
+members = ["contracts/probe"]
 
 [workspace.dependencies]
 soroban-sdk = "=30.0.0"
+
+[profile.release]
+overflow-checks = true
+opt-level = "z"
+panic = "abort"
+lto = true

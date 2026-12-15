@@ -2,7 +2,13 @@
 
 A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The intended flow locks an exact list of up to five USDC payments and lets a bookkeeper execute it once.
 
-## How to run
+## How to run the delegation probe
+
+With the deployment's bookkeeper key in the ignored .env, run `npm ci` once and then `npm run day2`. This submits one ping on Stellar Testnet and simulates a signed ping against a second contract. See [the evidence and contract IDs](docs/evidence.md). The bookkeeper pays test XLM fees. No USDC moves.
+
+For a fresh clone with your own testnet identities, run `npm ci` and `npm run setup`. Build the probe with `stellar contract build`. Run `npm run deploy:day2 -- --fresh` once to create your local deployment, then `npm run day2`. Subsequent deployment attempts use `npm run deploy:day2` to resume. The published account WASM must be available on Testnet. The probe needs no Circle funding.
+
+## How to run the Day 1 payment check
 
 Day 1 provides a command-line account setup and a real payment smoke test. Use Node 22.12+ LTS or 24 LTS and npm. Run `npm ci` once, then start the testnet setup with one command.
 
@@ -24,10 +30,11 @@ The first run generates dedicated testnet keys in an ignored .env file. It reuse
 | USDC Stellar Asset Contract | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | [Owner on Horizon](https://horizon-testnet.stellar.org/accounts/GBWZNSF5APX6DORW6RDE5CADH7IRLHD3XVGW6SV3QFHBIXBUDIXDRXWN) | Original demo account |
 | Owner → recipient 1, 0.01 test USDC | [e952f9f83fe835f03780f4ef54d4b5642d5b87831f0169f297bb6cbcd77a8385](https://stellar.expert/explorer/testnet/tx/e952f9f83fe835f03780f4ef54d4b5642d5b87831f0169f297bb6cbcd77a8385) |
-| Smart account and payout contract IDs | Deployment pending |
+| Smart account | `CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ` |
+| Payout contract | Deployment pending |
 | Approval and batch execution hashes | Pending implementation |
 
-The account setup uses live Horizon and Friendbot. The transfer uses Stellar's classic payment operation. The React screens, Soroban escrow, delegated execution, and duplicate batch rejection are planned. There are no simulated receipts.
+The account setup uses live Horizon and Friendbot. The transfer uses Stellar's classic payment operation. The delegated probe runs on Testnet. The React screens, Soroban escrow and duplicate batch rejection are planned.
 
 ## Development pins
 
