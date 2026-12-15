@@ -1,0 +1,26 @@
+{
+  "name": "batch-handoff",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "setup": "node scripts/testnet.mjs setup",
+    "verify": "node scripts/testnet.mjs verify",
+    "transfer": "node scripts/testnet.mjs transfer"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.5.0",
+    "smart-account-kit": "0.11.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.2",
+    "@vitejs/plugin-react": "6.3.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0"
+  }
+}

@@ -1,0 +1,34 @@
+# Batch Handoff
+
+A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The intended flow locks an exact list of up to five USDC payments and lets a bookkeeper execute it once.
+
+## How to run
+
+Day 1 provides a command-line account setup and a real payment smoke test. Use Node 22.12+ LTS or 24 LTS and npm. Run `npm ci` once, then start the testnet setup with one command.
+
+```sh
+npm run setup
+```
+
+The first run generates dedicated testnet keys in an ignored .env file. It reuses those keys on subsequent runs. The variables are OWNER_SECRET, BOOKKEEPER_SECRET, RECIPIENT_1_SECRET, RECIPIENT_2_SECRET and RECIPIENT_3_SECRET. Keep all five local. Setup writes sample.csv for these three recipients (2 + 3 + 4 USDC), funds the five accounts via Friendbot, and establishes Circle USDC trustlines for the owner and recipients. Rerun setup after an interrupted network request.
+
+1. Choose USDC and Stellar Testnet at [Circle Faucet](https://faucet.circle.com/). Use the public owner address printed as `Faucet destination`.
+2. Run `npm run verify`. Check the owner has received test USDC and the final line reads `3 recipients, 9 test USDC`.
+3. Run `npm run transfer` for a single 0.01 test USDC payment from the owner to recipient 1. The command records its hash locally before submission. Repeating it checks the previous hash. If the result is unknown, inspect the transaction on Horizon before considering another payment.
+4. Run `npm run verify` again. Recipient 1 should have gained 0.01 USDC.
+
+## Testnet evidence
+
+| Item | Value |
+| --- | --- |
+| USDC Stellar Asset Contract | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
+| [Owner on Horizon](https://horizon-testnet.stellar.org/accounts/GBWZNSF5APX6DORW6RDE5CADH7IRLHD3XVGW6SV3QFHBIXBUDIXDRXWN) | Original demo account |
+| Payment smoke test | Pending confirmation |
+| Smart account and payout contract IDs | Deployment pending |
+| Approval and batch execution hashes | Pending implementation |
+
+The account setup uses live Horizon and Friendbot. The transfer uses Stellar's classic payment operation. The React screens, Soroban escrow, delegated execution, and duplicate batch rejection are planned. There are no simulated receipts.
+
+## Development pins
+
+Rust 1.97.1 with wasm32v1-none, soroban-sdk 30.0.0 and [Stellar CLI 30.0.1](https://github.com/stellar/stellar-cli/releases/tag/v30.0.1). Check `rustc --version` and `stellar --version`. The CLI and Rust are needed for contract development only. See stellar-toolchain.json for the OpenZeppelin 0.8.0 account WASM digest recognized by Smart Account Kit 0.11.1. JavaScript versions are locked in package-lock.json.

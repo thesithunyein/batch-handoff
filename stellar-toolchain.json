@@ -1,0 +1,9 @@
+{
+  "network": "testnet",
+  "stellarCli": "30.0.1",
+  "windowsArchiveSha256": "5511d1c40f733b936bb6cd61d9296c318581b2fffc534402d0be0aea3a2427e3",
+  "openZeppelinAccount": "0.8.0",
+  "accountWasmSha256": "c514d35ea67eaea9bfc1fb3327854c0c06111bc1ddebd4fe217c504c1004b9e1",
+  "usdcSac": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+  "rpc": "https://soroban-testnet.stellar.org"
+}
