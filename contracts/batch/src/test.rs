@@ -165,6 +165,48 @@ fn not_found() {
 }
 
 #[test]
+fn wrong_roles_leave_funding_pending() {
+    let c = Case::new();
+    assert_eq!(c.fund(), 0);
+    let stranger = c.env.register(Actor, ());
+    assert!(ActorClient::new(&c.env, &c.operator)
+        .try_refund(&c.batch)
+        .is_err());
+    assert!(ActorClient::new(&c.env, &stranger)
+        .try_run(&c.batch)
+        .is_err());
+    assert_eq!(c.client().get_batch(&1).status, Status::Pending);
+    assert_eq!(c.balance(&c.batch), 9);
+    assert_eq!(c.run(), 0);
+}
+
+#[test]
+fn missing_last_trustline_rolls_back_transfers() {
+    let mut c = Case::new();
+    // A classic G account without a trustline, unlike generated contract addresses.
+    let last = Address::from_str(
+        &c.env,
+        "GDWWKJDR75SDAPTVNQ4JY6JFQKIYPVHCEQSE3376X3W3JTHCNBUFUMU7",
+    );
+    c.rows.set(2, (last.clone(), 4));
+    let token = TokenClient::new(&c.env, &c.token);
+    let missing = Err(Ok(soroban_sdk::Error::from_contract_error(13)));
+    assert_eq!(token.try_balance(&last), missing);
+    assert_eq!(c.fund(), 0);
+    assert!(ActorClient::new(&c.env, &c.operator)
+        .try_run(&c.batch)
+        .is_err());
+    assert_eq!(c.client().get_batch(&1).status, Status::Pending);
+    assert_eq!(c.balance(&c.batch), 9);
+    assert_eq!(token.try_balance(&last), missing);
+    for (recipient, _) in c.rows.iter().take(2) {
+        assert_eq!(c.balance(&recipient), 0);
+    }
+    ActorClient::new(&c.env, &c.owner).refund(&c.batch);
+    assert_eq!(c.balance(&c.owner), 100);
+}
+
+#[test]
 fn invalid_rows() {
     let mut c = Case::new();
     for value in [0, -1, i128::MAX] {

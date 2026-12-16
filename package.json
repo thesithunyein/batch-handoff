@@ -6,6 +6,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "day4": "node scripts/day4.mjs",
     "day3": "node scripts/day3.mjs",
     "deploy:day3": "node scripts/deploy-day3.mjs",
     "day2": "node scripts/day2.mjs",

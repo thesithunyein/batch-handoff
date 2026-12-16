@@ -60,7 +60,13 @@ export async function signedCall(key, account, rule, operation) {
   const credentials = entry.credentials;
   const original = credentials.addressV2 ?? credentials.address;
   if (!original || Address.fromScAddress(original.address).toString() !== account) throw Error('Unexpected auth address');
-  const expiry = sim.latestLedger + 100;
+  const auth = await delegatedEntries(key, account, rule, entry, sim.latestLedger + 100);
+  return simulate(key, Operation.invokeHostFunction({ func: tx.operations[0].func, auth }), 'enforce');
+}
+
+export async function delegatedEntries(key, account, rule, entry, expiry) {
+  const credentials = entry.credentials;
+  const original = credentials.addressV2 ?? credentials.address;
   const scheme = KNOWN_AUTH_DIGEST_SCHEMES[pins.accountWasmSha256];
   const { delegatedAuthArgs } = computeEntryAuthDigest(networkPassphrase, entry, expiry, [rule], scheme);
   // OZ expects empty bytes in the signer map and a separate signed __check_auth invocation.
@@ -86,7 +92,5 @@ export async function signedCall(key, account, rule, operation) {
   const signerEntry = await authorizeInvocation({
     signer: key, networkPassphrase, invocation, validUntilLedgerSeq: expiry, authV2: false
   });
-  return simulate(key, Operation.invokeHostFunction({
-    func: tx.operations[0].func, auth: [walletEntry, signerEntry]
-  }), 'enforce');
+  return [walletEntry, signerEntry];
 }

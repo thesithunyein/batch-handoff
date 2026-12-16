@@ -16,6 +16,12 @@ For independent keys, follow the fresh deployment steps below for Day 2. Fund th
 
 After an interruption, rerun the command to look up the ID saved in .day3-run.json. If approval is still unconfirmed, inspect the printed transaction hash before clearing that file. Expired funding can be refunded by the owner with `cancel`. Reinitialization returns Unauthorized. Missing authorization is rejected by the Soroban host.
 
+## How to verify failure cases
+
+See the [Day 4 ledger evidence](docs/evidence.md#day-4-edge-cases) to inspect the transactions without moving funds. With Day 3 configured and at least 0.06 test USDC available, run `npm run day4` on Testnet. Allow a few minutes for expiry. Keep balances stable during the run. It sends 0.01 USDC to each sample recipient once, refunds the other batches and uses test XLM for fees. It creates a temporary account via Friendbot for the unrelated signer and missing trustline cases.
+
+Each expected rejection must land as `FAILED` with the expected diagnostic, batch state and unchanged USDC balances. A successful run prints six PASS lines. After an interruption, inspect the printed batch IDs and hashes before retrying. Refund any remaining pending or expired escrow with the owner's `cancel`. A new run creates new batches.
+
 ## How to run the delegation probe
 
 With the deployment's bookkeeper key in the ignored .env, run `npm ci` once and then `npm run day2`. This submits one ping on Stellar Testnet and simulates a signed ping against a second contract. See [the evidence and contract IDs](docs/evidence.md). The bookkeeper pays test XLM fees. No USDC moves.

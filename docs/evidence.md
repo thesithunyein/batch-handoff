@@ -1,5 +1,31 @@
 # Batch Handoff on Stellar Testnet
 
+## Day 4 edge cases
+
+All six rejections below were signed and submitted on Stellar Testnet. RPC returned `FAILED` for each hash. [Saved RPC receipts](day4-receipts.json) contain the signed envelopes, transaction results, diagnostic XDR and decoded error and transfer events. The source signatures and hashes were independently checked against the Testnet passphrase. Diagnostics are observations from RPC. A signature authenticates the envelope only.
+
+Balances are test USDC. Each row lists owner / escrow before and after the failed transaction. R1, R2 and R3 from [payout.csv](../samples/payout.csv) held 2.04 / 3.03 / 4.03 throughout all six attempts. The script rechecked all five balances for every case. Failed transactions still incur test XLM fees.
+
+| Case | Expected | Actual | Failed transaction | Balances checked |
+| --- | --- | --- | --- | --- |
+| a. Repeat execution | AlreadyExecuted | Contract #1, Executed | [659fdd62bfbd](https://stellar.expert/explorer/testnet/tx/659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f) | 30.90 / 0 unchanged, R1–R3 unchanged |
+| b. Bookkeeper cancels | Auth failure | Auth InvalidAction, Pending | [529cf4703d03](https://stellar.expert/explorer/testnet/tx/529cf4703d035d058db2f565dfebad44c6052cb1a8474b530e151d593196b3ca) | 30.87 / 0.03 unchanged, R1–R3 unchanged |
+| c. Random source executes | Auth failure | Auth InvalidAction, Pending | [b77d78478a01](https://stellar.expert/explorer/testnet/tx/b77d78478a01c4726a4d0317f4d569318f3eac26c8b1cff0f422cb7978862389) | 30.87 / 0.03 unchanged, R1–R3 unchanged |
+| d. Execute after expiry | Expired | Contract #3, Expired | [dd00b13b5d03](https://stellar.expert/explorer/testnet/tx/dd00b13b5d03ba4e158be9688a7b65dcf696a5cef08f57c45bca384830d71f98) | 30.87 / 0.03 unchanged, R1–R3 unchanged |
+| e. Execute after refund | Cancelled | Contract #2, Cancelled | [3e592891316c](https://stellar.expert/explorer/testnet/tx/3e592891316cfd3acce1920dd9fdd08dfa3ac918c1a4d7a720b361edf04676fd) | 30.90 / 0 unchanged, R1–R3 unchanged |
+| f. Last trustline missing | Atomic rollback | USDC #13, Pending | [c6d23f286aef](https://stellar.expert/explorer/testnet/tx/c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4) | 30.87 / 0.03 unchanged, R1–R3 unchanged, last line absent both times |
+
+### Reconstruct the run
+
+Each batch held 0.01 per recipient. For a, d, e and f the script prepared a valid execution before changing state. It kept the signed authorizations and resource footprint, refreshed the source sequence, signed the envelope and submitted without another preflight. The repeat used a distinct nonce from the successful payout.
+
+- **a** — Batch `12793108397430960894` [was funded](https://stellar.expert/explorer/testnet/tx/996492d63421b69ad1c303f98c3c36334ec5698aa34ac7b0eccbb8d14453bcd6) and [executed](https://stellar.expert/explorer/testnet/tx/f62ce85e85380321d234c76c319786318d6a757485db36d0f43eab6775928b27). The owner went from 30.93 to 30.90. Each recipient gained exactly 0.01 once.
+- **b, c, e** — Batch `9430847570144884577` [was funded](https://stellar.expert/explorer/testnet/tx/c97321ba73ac941c3e589774174e27f5b06e4833b21de9f6bf8955bbdad1bd75). The bookkeeper supplied two authorization entries for cancellation. The contract required the owner's G address, so the host rejected the invocation before the account could grant any authority. The unrelated source `GDLW6AVGLO2BX7GP7PVDAZKWJCMVG7W4QGTLILHZYQOY7PIBKIXF77OO` signed its own execution envelope with zero authorization entries. Both diagnostics say `Unauthorized function call for address`. The [owner cancellation](https://stellar.expert/explorer/testnet/tx/21f200d0611e85277c5a0202b96a417ff46ad7e6064025ff84b3bc662dc370e8) returned 0.03 to the owner and emptied escrow before e.
+- **d** — Batch `2878635340391241139` [was funded](https://stellar.expert/explorer/testnet/tx/768f616bcf3d44485c1c727858505ef487806127ab73e3b19e249a0897432ab6). The script waited for ledger time to reach `1797434943`, verified Expired, submitted execution, then confirmed the [refund](https://stellar.expert/explorer/testnet/tx/a11723b6d787256d66b8db4af9032728ae5387378bf776fcf4bf4f4968500f22).
+- **f** — Batch `10983552041127480048` listed R1, R2 and the unrelated G address in that order. The script [created the trustline](https://stellar.expert/explorer/testnet/tx/1864462437a965a331567045342c7b861a29ce7e66834668c9d059ec02f88119), verified its zero balance, [funded escrow](https://stellar.expert/explorer/testnet/tx/7925ef394a5c3fe8a73104c6fb6bb2d478d714a99338173bad958dd203a70546), prepared execution and [removed the trustline](https://stellar.expert/explorer/testnet/tx/6065de62213c5664985c20740c6c71c610705a12e67b45b50b6cf141d0ec45f2). The USDC diagnostic says `trustline entry is missing for account`. Both earlier transfer events show `inSuccessfulContractCall: false` for 100000 base units each. Reading the missing line returned #13 before and after. The owner then recovered all 0.03 by [cancelling](https://stellar.expert/explorer/testnet/tx/1ccde80da5b27b8f31039d1b05ae75103d93df13fc49496fee91f8f1d990f802).
+
+For reproduction use `npm run day4` with the [Day 3 setup](../README.md#how-to-run-the-payout). The fixed results above come from one complete run. Earlier development runs spent 0.06 on two setup payouts. A delayed [20 USDC Circle credit](https://stellar.expert/explorer/testnet/tx/fa00f3356de34e6ab11e30e4bade9b0b760f41793f07eaa3b3515977da3f5150) arrived during an earlier balance comparison and correctly failed that check. The [owner refund](https://stellar.expert/explorer/testnet/tx/ee1fe23b5d9a1d1b4c70721a26a5dfde01381e0a4dae4566069a2bf5ad5dd810) recovered that pending batch before the clean run.
+
 ## Day 3 payout
 
 Batch `14790385164248516495` used [these three rows](../samples/payout.csv). The owner funded the entire batch in one transaction. The bookkeeper executed it through the smart account in a second transaction. The operator supplied only the ID. The contract loaded all three payments from persistent storage.
