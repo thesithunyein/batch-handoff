@@ -8,6 +8,7 @@ day3.local.json
 test_snapshots/
 node_modules/
 dist/
+.demo-dist/
 target/
 .stellar/
 *.log

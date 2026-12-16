@@ -2,6 +2,28 @@
 
 A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The owner locks up to five exact USDC payments and a bookkeeper executes the batch once.
 
+## How to run the owner screen
+
+Use Node 22.12+ LTS or 24 LTS and run `npm ci` once. The app uses the frozen Stellar Testnet deployment in [the generated bindings](bindings/batch/src/index.ts). It accepts only the owner recorded in [day2.json](day2.json).
+
+| Command | Signing and access |
+| --- | --- |
+| `npm run dev` | Opens wallet mode. Review the sample or upload a CSV without signing in. To sign, connect the registered owner in Varial (formerly Freighter) on Stellar Testnet. |
+| `npm run demo` | Opens **TESTNET DEMO MODE** on http://127.0.0.1:4173. Requires the matching local Testnet `OWNER_SECRET` in the ignored `.env`. Stop with Ctrl+C after the demo. |
+| `npm run build` | Type-checks and builds the wallet-only site in `dist/`. |
+
+![Owner reviews three verified recipients](docs/screenshots/owner.png)
+
+The [example CSV](public/sample.csv) uses fictional display names. Upload 1–5 rows with the header `name,address,amount`. Use decimal USDC amounts with up to seven fractional digits. Hover over amounts for exact values. Names stay in browser memory and revert to numbered labels on reload. The UI checks each Testnet G-address and Circle USDC trustline, including authorization and available capacity across duplicate recipients. Approval repeats the checks. A trustline can still change later, as shown in [the rollback proof](docs/evidence.md#day-4-edge-cases).
+
+Choose the last valid date (default seven days ahead, local time). **Approve and fund** moves the total into escrow. Save the ID and explorer link. Reloading the same origin restores the last receipt from browser storage. Use **Refresh status** to check for execution or expiry. **Cancel batch** returns unexecuted funds to the owner. The sample locks 9 test USDC until cancellation or execution. Transactions also cost test XLM.
+
+### Signing boundary
+
+The [demo signer](server/demo.ts) runs inside Vite preview on loopback. It accepts same-origin JSON, builds funding or cancellation itself for the fixed contract and Testnet passphrase, and signs locally. It never accepts arbitrary transaction XDR. Vite environment loading is disabled. The browser receives public data and transaction hashes. Keep this service private on a trusted machine, never tunnel it, and use dedicated Testnet keys only. The public repo contains no shared judge key. A fresh clone can inspect the UI and evidence, but cannot move the published owner's funds without its signer.
+
+Wallet mode uses the [official Varial SDK](https://github.com/stellar/freighter-developer-docs/blob/main/extension/installation.md) for the owner envelope. The SDK also exposes `signAuthEntry`. The bookkeeper's delegated smart-account path has only been tested with the local scripts. Wallet signing for that path remains unverified.
+
 ## How to run the payout
 
 For a read-only check, use the [confirmed payout and CLI query](docs/evidence.md#day-3-payout). With the matching local testnet keys, deployment and dependencies ready, run:

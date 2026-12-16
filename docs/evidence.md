@@ -1,5 +1,16 @@
 # Batch Handoff on Stellar Testnet
 
+## Day 5 owner screen
+
+The owner approved and cancelled two batches in a desktop browser using the local demo signer and the existing Day 3 contract. Each CSV used the three sample addresses with 0.01 USDC each. Neither batch was executed. Both refunds returned 0.03 USDC. Recipient names were excluded from requests to the signer.
+
+| Batch ID | Approved and funded | Reloaded and cancelled |
+| --- | --- | --- |
+| 13831021744704332686 | [18f2df37](https://stellar.expert/explorer/testnet/tx/18f2df3708a282797861a3f36cac9d1f81cf1a8b809df83f3138aa04724c3382) | [891929a8](https://stellar.expert/explorer/testnet/tx/891929a8fdd4bdf8c0f7f211a9fc83c99141e19c8c67177d6a5f04074506203b) |
+| 13824629357911073457 | [4418e1ef](https://stellar.expert/explorer/testnet/tx/4418e1ef893563e4bb356168800d5bebb659f19d92f2d23728027e53ae9a68c5) | [9c06ee8f](https://stellar.expert/explorer/testnet/tx/9c06ee8f5cf4efa007f34939bb92bb91ba8451179b1421a825faee03c9b750de) |
+
+The second run showed 30.90 USDC before approval, [30.87 pending](screenshots/pending.png) and [30.90 after cancellation](screenshots/refund.png). The [9 USDC sample](screenshots/owner.png) is a separate preview. Replacing its third address with the bookkeeper's G address, which lacked the Circle USDC trustline, [blocked approval](screenshots/blocked.png). A malformed G address also disabled the button. Wallet mode loaded and detected the missing extension. No wallet signature was tested.
+
 ## Day 4 edge cases
 
 All six rejections below were signed and submitted on Stellar Testnet. RPC returned `FAILED` for each hash. [Saved RPC receipts](day4-receipts.json) contain the signed envelopes, transaction results, diagnostic XDR and decoded error and transfer events. The source signatures and hashes were independently checked against the Testnet passphrase. Diagnostics are observations from RPC. A signature authenticates the envelope only.

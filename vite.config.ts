@@ -1,0 +1,11 @@
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import { demoSigner } from './server/demo.ts'
+
+export default defineConfig(({ mode }) => ({
+  envDir: false,
+  plugins: [react(), ...(mode === 'demo' ? [demoSigner] : [])],
+  build: { outDir: mode === 'demo' ? '.demo-dist' : 'dist' },
+  server: { host: '127.0.0.1', cors: false },
+  preview: { host: '127.0.0.1', port: 4173, strictPort: true, cors: false },
+}))
