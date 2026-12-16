@@ -1,4 +1,47 @@
-# Delegated authorization on Stellar Testnet
+# Batch Handoff on Stellar Testnet
+
+## Day 3 payout
+
+Batch `14790385164248516495` used [these three rows](../samples/payout.csv). The owner funded the entire batch in one transaction. The bookkeeper executed it through the smart account in a second transaction. The operator supplied only the ID. The contract loaded all three payments from persistent storage.
+
+| Item | Public record |
+| --- | --- |
+| Batch contract | `CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B` |
+| Smart account | `CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ` |
+| Test USDC | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
+| WASM SHA-256 | `286afc42e281a1a27b9a241aa9e5bcbb7a6001cf87265aef2d6b03a58cf1da87` |
+| Deployment | [a28cf079adeb176d719920511e69ca61249c52046f5cbf957d2b1d599ea666ae](https://stellar.expert/explorer/testnet/tx/a28cf079adeb176d719920511e69ca61249c52046f5cbf957d2b1d599ea666ae) |
+| Bookkeeper rule 2, CallContract(batch) | [ff86774d397d2a58a009b92fa61e9c0354be5d8ac0d1c79c01367972670b4a4e](https://stellar.expert/explorer/testnet/tx/ff86774d397d2a58a009b92fa61e9c0354be5d8ac0d1c79c01367972670b4a4e) |
+| approve_and_fund | [2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567](https://stellar.expert/explorer/testnet/tx/2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567) |
+| execute | [9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e](https://stellar.expert/explorer/testnet/tx/9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e) |
+
+The account retained rule 1 for the probe. Rule 2 uses the same delegated bookkeeper. The payout contract separately checks the owner's G-address for funding and refunds and the smart account for execution.
+
+### Observed balances in test USDC
+
+| Account | Before | Funded | Executed | After retry |
+| --- | ---: | ---: | ---: | ---: |
+| Owner | 19.99 | 10.99 | 10.99 | 10.99 |
+| Escrow | 0 | 9 | 0 | 0 |
+| Recipient 1 | 0.01 | 0.01 | 2.01 | 2.01 |
+| Recipient 2 | 0 | 0 | 3 | 3 |
+| Recipient 3 | 0 | 0 | 4 | 4 |
+
+The second execute attempt failed during RPC authorization recording before signing or submission. It has no transaction hash. The [contract](../contracts/batch/src/lib.rs) maps error 1 to `AlreadyExecuted`.
+
+```text
+Repeat (recording simulation only) HostError: Error(Contract, #1) ledger 6281995
+Repeat 10.9900000 0.0000000 2.0100000 3.0000000 4.0000000
+PASS: AlreadyExecuted, balances unchanged.
+```
+
+Read this batch with Stellar CLI 30.0.1 using the public owner address. Expect `Executed`, total `90000000` at seven decimals, and amounts `20000000`, `30000000`, `40000000`.
+
+```sh
+stellar contract invoke --network testnet --id CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B --source-account GBWZNSF5APX6DORW6RDE5CADH7IRLHD3XVGW6SV3QFHBIXBUDIXDRXWN --send=no -- get_batch --batch_id 14790385164248516495
+```
+
+## Day 2 delegated authorization
 
 The bookkeeper submitted `allowed_ping()` to the allowed probe. The transaction succeeded and returned the smart account address. The same bookkeeper then signed the same method on a second deployment of identical code. Enforced RPC simulation rejected the second authorization at ledger 6265489. It was never broadcast and has no transaction hash.
 

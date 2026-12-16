@@ -1,6 +1,20 @@
 # Batch Handoff
 
-A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The intended flow locks an exact list of up to five USDC payments and lets a bookkeeper execute it once.
+A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The owner locks up to five exact USDC payments and a bookkeeper executes the batch once.
+
+## How to run the payout
+
+For a read-only check, use the [confirmed payout and CLI query](docs/evidence.md#day-3-payout). With the matching local testnet keys, deployment and dependencies ready, run:
+
+```sh
+npm run day3
+```
+
+Each completed run spends 9 test USDC from the owner and test XLM fees. The script reads [samples/payout.csv](samples/payout.csv), creates a random u64 batch ID with a 24-hour expiry, confirms escrow, signs with the bookkeeper and checks all balances after a rejected repeat simulation. Expect `PASS: AlreadyExecuted, balances unchanged.`
+
+For independent keys, follow the fresh deployment steps below for Day 2. Fund the new owner using Circle's Stellar Testnet faucet. Build with `stellar contract build --package batch`, then run `npm run deploy:day3`. This creates day3.local.json. The three published sample addresses must have active USDC trustlines. Use `cargo test -p batch --lib --locked` for native tests.
+
+After an interruption, rerun the command to look up the ID saved in .day3-run.json. If approval is still unconfirmed, inspect the printed transaction hash before clearing that file. Expired funding can be refunded by the owner with `cancel`. Reinitialization returns Unauthorized. Missing authorization is rejected by the Soroban host.
 
 ## How to run the delegation probe
 
@@ -31,10 +45,11 @@ The first run generates dedicated testnet keys in an ignored .env file. It reuse
 | [Owner on Horizon](https://horizon-testnet.stellar.org/accounts/GBWZNSF5APX6DORW6RDE5CADH7IRLHD3XVGW6SV3QFHBIXBUDIXDRXWN) | Original demo account |
 | Owner → recipient 1, 0.01 test USDC | [e952f9f83fe835f03780f4ef54d4b5642d5b87831f0169f297bb6cbcd77a8385](https://stellar.expert/explorer/testnet/tx/e952f9f83fe835f03780f4ef54d4b5642d5b87831f0169f297bb6cbcd77a8385) |
 | Smart account | `CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ` |
-| Payout contract | Deployment pending |
-| Approval and batch execution hashes | Pending implementation |
+| Payout contract | `CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B` |
+| Approval | [2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567](https://stellar.expert/explorer/testnet/tx/2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567) |
+| Execution | [9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e](https://stellar.expert/explorer/testnet/tx/9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e) |
 
-The account setup uses live Horizon and Friendbot. The transfer uses Stellar's classic payment operation. The delegated probe runs on Testnet. The React screens, Soroban escrow and duplicate batch rejection are planned.
+The account setup uses live Horizon and Friendbot. The Day 1 transfer uses Stellar's classic payment operation. The delegated probe and batch escrow run on Testnet. The React screens are planned.
 
 ## Development pins
 

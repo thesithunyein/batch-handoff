@@ -3,6 +3,9 @@
 .tools/
 .tools-transfer.json
 day2.local.json
+day3.local.json
+.day3-run.json
+test_snapshots/
 node_modules/
 dist/
 target/

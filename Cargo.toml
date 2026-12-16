@@ -1,6 +1,9 @@
 [workspace]
 resolver = "2"
-members = ["contracts/probe"]
+members = ["contracts/probe", "contracts/batch"]
+
+[profile.test]
+debug = 0
 
 [workspace.dependencies]
 soroban-sdk = "=30.0.0"
