@@ -11,6 +11,8 @@ dist/
 .demo-dist/
 .judge.local.json
 .judge.local.tmp
+.judge-run.json
+viewer-dist/
 target/
 .stellar/
 *.log

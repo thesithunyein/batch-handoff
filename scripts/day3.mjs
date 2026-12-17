@@ -3,17 +3,30 @@ import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
 import pins from '../stellar-toolchain.json' with { type: 'json' };
-import { server, read, simulate, submit, bookkeeper, digest, call, signedCall } from './stellar.mjs';
+import { parseEnv } from 'node:util';
+import frozen from '../day3.json' with { type: 'json' };
 
-const owner = Keypair.fromSecret(process.env.OWNER_SECRET);
+const judge = process.argv.includes('--judge');
+const keys = judge ? parseEnv(readFileSync('.env.judge', 'utf8')) : process.env;
+if (judge) {
+  process.env.BATCH_JUDGE_SETUP = '1';
+  process.env.BOOKKEEPER_SECRET = keys.BOOKKEEPER_SECRET;
+}
+const { server, read, simulate, submit, bookkeeper, digest, call, signedCall } = await import('./stellar.mjs');
+
+const owner = Keypair.fromSecret(keys.OWNER_SECRET);
 const local = existsSync('day2.local.json');
-const wallet = JSON.parse(readFileSync(local ? 'day2.local.json' : 'day2.json'));
-const state = JSON.parse(readFileSync(local ? 'day3.local.json' : 'day3.json'));
+const state = judge ? { ...JSON.parse(readFileSync('.judge.local.json')), wasmHash: frozen.wasmHash }
+  : JSON.parse(readFileSync(local ? 'day3.local.json' : 'day3.json'));
+const wallet = judge ? { owner: owner.publicKey(), bookkeeper: bookkeeper.publicKey(), account: state.account }
+  : JSON.parse(readFileSync(local ? 'day2.local.json' : 'day2.json'));
+const token = judge ? state.token : pins.usdcSac;
+if (judge) assert.notEqual(state.batch, frozen.batch);
 const address = id => Address.fromString(id).toScVal();
 const u64 = value => nativeToScVal(value, { type: 'u64' });
 const { ScVal } = xdr;
 const unit = 10_000_000n;
-const journal = '.day3-run.json';
+const journal = judge ? '.judge-run.json' : '.day3-run.json';
 
 async function query(operation) {
   const { sim } = await simulate(bookkeeper, operation);
@@ -21,7 +34,9 @@ async function query(operation) {
   return scValToNative(sim.result.retval);
 }
 
-const [header, ...lines] = readFileSync('samples/payout.csv', 'utf8').trim().split(/\r?\n/);
+const [header, ...lines] = judge
+  ? ['address,amount', ...[1, 2, 3].map(i => Keypair.fromSecret(keys['R' + i + '_SECRET']).publicKey() + ',' + (i + 1))]
+  : readFileSync('samples/payout.csv', 'utf8').trim().split(/\r?\n/);
 assert.equal(header, 'address,amount');
 assert.equal(lines.length, 3);
 const rows = lines.map(line => {
@@ -50,12 +65,12 @@ assert.deepEqual(rule.context_type, ['CallContract', state.batch]);
 assert.deepEqual(rule.signers, [['Delegated', wallet.bookkeeper]]);
 
 async function balances() {
-  return Promise.all(ids.map(id => query(call(pins.usdcSac, 'balance', address(id)))));
+  return Promise.all(ids.map(id => query(call(token, 'balance', address(id)))));
 }
 function show(label, values) {
   console.log(label, values.map(v => (v / unit) + '.' + String(v % unit).padStart(7, '0')).join(' '));
 }
-console.log('USDC: owner escrow recipient_1 recipient_2 recipient_3');
+console.log(judge ? 'DEMO' : 'USDC', 'owner escrow recipient_1 recipient_2 recipient_3');
 const resume = existsSync(journal);
 const run = resume ? JSON.parse(readFileSync(journal)) : {
   id: randomBytes(8).readBigUInt64BE().toString(), ids, before: (await balances()).map(String),
@@ -68,7 +83,7 @@ const getBatch = () => query(call(state.batch, 'get_batch', id));
 console.log(resume ? 'Resuming' : 'Batch', run.id);
 show('Before', before);
 if (!resume) {
-  assert(before[0] >= total, 'Fund the owner with at least 9 Circle test USDC before running.');
+  assert(before[0] >= total, 'The test owner needs at least 9 tokens.');
   const recipients = ScVal.scvVec(rows.map(([to, amount]) =>
     ScVal.scvVec([address(to), nativeToScVal(amount, { type: 'i128' })])));
   const approval = await simulate(owner, call(state.batch, 'approve_and_fund', id, recipients, u64(BigInt(run.expiry))));

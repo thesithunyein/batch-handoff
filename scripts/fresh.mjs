@@ -14,8 +14,12 @@ try {
   const { provision } = await import('./provision.mjs')
   const config = await provision()
   // Only the explicit public configuration returned by provision may reach Vite.
-  process.env.BATCH_PUBLIC = JSON.stringify(config)
-  npm('run', 'demo')
+  if (process.argv.includes('--setup-only') || process.env.npm_config_setup_only === 'true') {
+    console.log('Setup complete. Batch contract', config.batch)
+  } else {
+    process.env.BATCH_PUBLIC = JSON.stringify(config)
+    npm('run', 'demo')
+  }
 } catch (e) {
   console.error(
     'Testnet setup failed. Rerun npm run demo:fresh to resume.',

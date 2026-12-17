@@ -7,6 +7,8 @@
   },
   "scripts": {
     "demo:fresh": "node scripts/fresh.mjs",
+    "test:judge": "node scripts/day3.mjs --judge",
+    "typecheck": "tsc --noEmit",
     "dev": "vite --open",
     "build": "tsc --noEmit && vite build",
     "demo": "vite build --mode demo && vite preview --mode demo --open",
