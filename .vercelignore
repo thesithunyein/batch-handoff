@@ -1,0 +1,10 @@
+.env*
+.tools/
+.judge*
+.stellar/
+target/
+dist/
+.demo-dist/
+viewer-dist/
+*.local.json
+*.log

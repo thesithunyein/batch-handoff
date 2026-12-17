@@ -9,6 +9,8 @@
     "demo:fresh": "node scripts/fresh.mjs",
     "test:judge": "node scripts/day3.mjs --judge",
     "typecheck": "tsc --noEmit",
+    "build:viewer": "tsc --noEmit && vite build --config vite.viewer.ts",
+    "preview:viewer": "vite preview --config vite.viewer.ts --host 127.0.0.1 --port 4174 --strictPort",
     "dev": "vite --open",
     "build": "tsc --noEmit && vite build",
     "demo": "vite build --mode demo && vite preview --mode demo --open",

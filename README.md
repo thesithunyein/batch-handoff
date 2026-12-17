@@ -1,106 +1,65 @@
 # Batch Handoff
 
-A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The owner locks up to five exact USDC payments and a bookkeeper executes the batch once.
+[![Linux and macOS CI](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml)
 
-## How to run · judges
+Small agencies often need a bookkeeper to pay contractors without giving them the company wallet. With Batch Handoff, an owner approves and escrows up to five exact Stellar payments. The bookkeeper releases them together with a delegated signature. They cannot change recipients, redirect funds or pay the same batch twice. If any transfer fails, the whole payout rolls back.
 
-From a clean clone with Node 22.12+ LTS or 24 LTS and npm, run one command.
+| 1 · Approve | 2 · Release | 3 · Verify |
+| --- | --- | --- |
+| [![Owner review](docs/screenshots/judge-owner.png)](docs/screenshots/judge-owner.png) | [![Bookkeeper review](docs/screenshots/bookkeeper.png)](docs/screenshots/bookkeeper.png) | [![Payment receipt](docs/screenshots/receipt.png)](docs/screenshots/receipt.png) |
+
+## Run in one command
+
+From a clean clone on **macOS, Linux or Windows**, use Node **24 LTS** (or 22 LTS from 22.12), npm, a browser and an internet connection. No Stellar CLI, Rust, wallet extension, API key or author credentials are required.
 
 ```sh
 npm run demo:fresh
 ```
 
-The first run installs dependencies and opens http://127.0.0.1:4173 after setup. Allow a few minutes. No wallet, private keys from the author, Rust toolchain or Circle faucet are needed. The yellow banner identifies **DEMO**, a self-issued test asset with no monetary value. The [separate Circle Testnet USDC run](docs/evidence.md#day-6-browser-payouts) uses the original deployment.
+Allow a few minutes on first launch. Open [the local demo](http://127.0.0.1:4173) if the browser does not open automatically. The judge sandbox uses **DEMO**, a self-issued Stellar Testnet asset with no monetary value. The published deployment below uses Circle Testnet USDC.
 
-1. In **Owner**, confirm the three sample recipients are Ready and select **Approve and fund**. Wait for Pending and copy the batch ID.
-2. Switch to **Bookkeeper**. The latest ID opens automatically. You can also paste an ID or choose a recent batch. The screen reads recipients, amounts, total, status and expiry from `get_batch` on Testnet.
-3. Choose **Run batch**. Verify the payment receipt and open its transaction link. The three recipients receive 2, 3 and 4 DEMO.
-4. Choose **Run again** to see the real contract rejection in RPC simulation. No second transaction is sent. [Submitted negative tests](docs/evidence.md#day-4-edge-cases) are also available.
-5. Switch back to **Owner** to see Executed. Stop the local service with Ctrl+C.
+1. In **Owner**, wait for three Ready rows. Choose **Approve and fund** to lock 9 DEMO. Copy the ID when the batch is Pending.
+2. Switch to **Bookkeeper**. The latest ID opens automatically. You can also paste the ID or use **Recent batches**. Amounts, recipients, expiry and status come from the contract.
+3. Choose **Run batch**. Verify the 2, 3 and 4 DEMO payments on the receipt. Open the execution link in Stellar Expert.
+4. Choose **Run again** for the real `AlreadyExecuted` rejection during simulation. Switch back to Owner to confirm Executed. Stop with Ctrl+C.
 
-![Bookkeeper reviews an on-chain payout](docs/screenshots/bookkeeper.png)
+The first run installs locked packages. Friendbot funds a local issuer, which creates the other accounts, establishes trustlines and issues 100 DEMO. The JS SDK checks the pinned WASM hashes on Testnet, creates independent contracts and verifies the delegated rule. Repeating the command reuses the ignored `.env.judge` and `.judge.local.json` and replenishes the owner below 9 DEMO. Keep those files private. Never expose the local signer through a tunnel or public host.
 
-The command creates an isolated issuer, owner, bookkeeper and three recipients. Friendbot funds the issuer, which creates the other accounts, sets up trustlines with their signatures and issues 100 DEMO to the owner. The script deploys the asset contract and new instances using the pinned Testnet WASM hashes, then verifies the delegated rule. It reuses the ignored `.env.judge` and `.judge.local.json` on subsequent starts and replenishes the owner below 9 DEMO. Keep the keys private. Use only a trusted local machine. Never publish or tunnel a signing server.
+## Circle USDC evidence
 
-If setup is interrupted, rerun the same command. Friendbot, Horizon, Stellar RPC and the pinned WASMs must be available on Testnet. A Testnet reset may invalidate deployments and require republishing the WASMs. If execution confirmation is interrupted, open the same ID in the same browser and use **Refresh status**. The browser saves a transaction reference before submission. It checks transaction status and reloads the batch before allowing a retry. Names never enter the contract. Recent IDs and transaction references are local to the browser and deployment.
+[Full evidence and diagnostics](docs/evidence.md) · [Signed failure receipts](docs/day4-receipts.json) · [Read-only viewer screenshot](docs/screenshots/viewer.png)
 
-## Original Circle USDC deployment
-
-Use Node 22.12+ LTS or 24 LTS and run `npm ci` once. The app uses the frozen Stellar Testnet deployment in [the generated bindings](bindings/batch/src/index.ts). It accepts only the owner recorded in [day2.json](day2.json).
-
-| Command | Signing and access |
+| Testnet proof | Contract ID or transaction hash |
 | --- | --- |
-| `npm run dev` | Opens wallet mode. Review the sample or upload a CSV without signing in. To sign, connect the registered owner in Varial (formerly Freighter) on Stellar Testnet. |
-| `npm run demo` | Opens **TESTNET DEMO MODE** on http://127.0.0.1:4173. Requires the matching local Testnet `OWNER_SECRET` and `BOOKKEEPER_SECRET` in the ignored `.env`. Stop with Ctrl+C after the demo. |
-| `npm run build` | Type-checks and builds the wallet-only site in `dist/`. |
+| Batch contract | [`CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B`](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B) |
+| OpenZeppelin 0.8.0 smart account | [`CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ`](https://stellar.expert/explorer/testnet/contract/CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ) |
+| Circle Testnet USDC asset contract | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| Owner funded 9 USDC · batch `14790385164248516495` | [`2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567`](https://stellar.expert/explorer/testnet/tx/2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567) |
+| Bookkeeper paid the same batch | [`9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e`](https://stellar.expert/explorer/testnet/tx/9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e) |
+| Day 4 A · submitted duplicate failed with #1 · `4556176135519181225` | [`d6de9398cf7e9b5dcd0cd3bcaecd535ddf4d3c58d54a994fd53b5da18506ff25`](https://stellar.expert/explorer/testnet/tx/d6de9398cf7e9b5dcd0cd3bcaecd535ddf4d3c58d54a994fd53b5da18506ff25) |
+| Day 4 F · missing last trustline rolled back both earlier transfers · `10983552041127480048` | [`c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4`](https://stellar.expert/explorer/testnet/tx/c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4) |
 
-![Owner reviews three verified recipients](docs/screenshots/owner.png)
+## Why the contract enforces roles
 
-The [example CSV](public/sample.csv) uses fictional display names. Upload 1–5 rows with the header `name,address,amount`. Use decimal USDC amounts with up to seven fractional digits. Hover over amounts for exact values. Names stay in browser memory and revert to numbered labels on reload. The UI checks each Testnet G-address and Circle USDC trustline, including authorization and available capacity across duplicate recipients. Approval repeats the checks. A trustline can still change later, as shown in [the rollback proof](docs/evidence.md#day-4-edge-cases).
-
-Choose the last valid date (default seven days ahead, local time). **Approve and fund** moves the total into escrow. Save the ID and explorer link. Reloading the same origin restores the last receipt from browser storage. Use **Refresh status** to check for execution or expiry. **Cancel batch** returns unexecuted funds to the owner. The sample locks 9 test USDC until cancellation or execution. Transactions also cost test XLM.
-
-### Signing boundary
-
-The [demo signer](server/demo.ts) runs inside Vite preview on loopback. It accepts same-origin JSON, builds funding, cancellation or delegated execution itself for the fixed contract and Testnet passphrase, and signs locally. It never accepts arbitrary transaction XDR. Vite environment loading is disabled. The browser receives public data and transaction hashes. Keep this service private on a trusted machine, never tunnel it, and use dedicated Testnet keys only. The public repo contains no shared judge key. A fresh clone can inspect the UI and evidence, but cannot move the published owner's funds without its signer.
-
-Wallet mode uses the [official Varial SDK](https://github.com/stellar/freighter-developer-docs/blob/main/extension/installation.md) for the owner envelope. The SDK also exposes `signAuthEntry`. The bookkeeper path requests this signature for the delegated authorization and a second signature for the envelope. Both browser roles are verified with local demo signing. Live extension signing remains unverified.
-
-## How to run the payout
-
-For a read-only check, use the [confirmed payout and CLI query](docs/evidence.md#day-3-payout). With the matching local testnet keys, deployment and dependencies ready, run:
-
-```sh
-npm run day3
+```mermaid
+flowchart LR
+  O[Owner] -->|Approve and fund or cancel| B[Batch contract]
+  S[Smart account] -->|Authorize execute| B
+  K[Bookkeeper delegated signer] -->|Sign authorization| S
+  B -->|Atomic payout| R[Recipients]
 ```
 
-Each completed run spends 9 test USDC from the owner and test XLM fees. The script reads [samples/payout.csv](samples/payout.csv), creates a random u64 batch ID with a 24-hour expiry, confirms escrow, signs with the bookkeeper and checks all balances after a rejected repeat simulation. Expect `PASS: AlreadyExecuted, balances unchanged.`
+OpenZeppelin 0.8.0's [CallContract rule](https://github.com/OpenZeppelin/stellar-contracts/blob/ddc327eb92d63709436da3a8455f641c2d5476c5/packages/accounts/src/smart_account/storage.rs#L318-L350) matches an address. It does not restrict individual functions. The [batch contract](contracts/batch/src/lib.rs) therefore requires the owner’s G-address for funding and refunds and the smart account for execution. The bookkeeper supplies only a batch ID. The contract loads the approved amounts from persistent storage. Expiry prevents execution while preserving the owner's refund.
 
-For independent keys, follow the fresh deployment steps below for Day 2. Fund the new owner using Circle's Stellar Testnet faucet. Build with `stellar contract build --package batch`, then run `npm run deploy:day3`. This creates day3.local.json. The three published sample addresses must have active USDC trustlines. Use `cargo test -p batch --lib --locked` for native tests.
+## Read-only receipts
 
-After an interruption, rerun the command to look up the ID saved in .day3-run.json. If approval is still unconfirmed, inspect the printed transaction hash before clearing that file. Expired funding can be refunded by the owner with `cancel`. Reinitialization returns Unauthorized. Missing authorization is rejected by the Soroban host.
+After `npm ci`, run `npm run build:viewer` and `npm run preview:viewer`. Open [the 9 USDC example](http://127.0.0.1:4174/?batch=14790385164248516495). Enter another published batch ID or copy a receipt link. The [Vercel setup](docs/viewer.md) builds only `viewer-dist/`. There is no wallet connection, signing service or key requirement.
 
-## How to verify failure cases
+## Verification and limitations
 
-See the [Day 4 ledger evidence](docs/evidence.md#day-4-edge-cases) to inspect the transactions without moving funds. With Day 3 configured and at least 0.06 test USDC available, run `npm run day4` on Testnet. Allow a few minutes for expiry. Keep balances stable during the run. It sends 0.01 USDC to each sample recipient once, refunds the other batches and uses test XLM for fees. It creates a temporary account via Friendbot for the unrelated signer and missing trustline cases.
+- **CI** runs `cargo test --workspace --locked`, `npm run typecheck`, both builds, `npm run demo:fresh -- --setup-only` and `npm run test:judge` on Ubuntu and macOS. The last command pays 9 DEMO, checks all balance changes, simulates a repeat and asserts unchanged balances. Testnet steps retry up to three times and fail visibly if exhausted.
+- **Network** — Friendbot, Horizon, RPC and both pinned WASMs must be available. Retry interrupted setup with the same command. A Testnet reset can invalidate IDs or require the WASMs to be uploaded again. If confirmation is interrupted, reopen the ID and use **Refresh status** before retrying.
+- **Signing** — Both roles were browser-tested with local Testnet keys. The Varial extension integration is implemented. Live wallet signatures, including delegated authorization, remain unverified. The demo signer is for a trusted local machine.
+- **Evidence** — The interactive repeat stops in simulation. The linked Day 4 failures were signed and included in ledgers. The viewer reads the published USDC deployment only and searches the latest 200 operations per owner and bookkeeper account for links. It cannot look up isolated DEMO batches. Names are display-only and recent IDs are browser-local.
 
-Each expected rejection must land as `FAILED` with the expected diagnostic, batch state and unchanged USDC balances. A successful run prints six PASS lines. After an interruption, inspect the printed batch IDs and hashes before retrying. Refund any remaining pending or expired escrow with the owner's `cancel`. A new run creates new batches.
-
-## How to run the delegation probe
-
-With the deployment's bookkeeper key in the ignored .env, run `npm ci` once and then `npm run day2`. This submits one ping on Stellar Testnet and simulates a signed ping against a second contract. See [the evidence and contract IDs](docs/evidence.md). The bookkeeper pays test XLM fees. No USDC moves.
-
-For a fresh clone with your own testnet identities, run `npm ci` and `npm run setup`. Build the probe with `stellar contract build`. Run `npm run deploy:day2 -- --fresh` once to create your local deployment, then `npm run day2`. Subsequent deployment attempts use `npm run deploy:day2` to resume. The published account WASM must be available on Testnet. The probe needs no Circle funding.
-
-## How to run the Day 1 payment check
-
-Day 1 provides a command-line account setup and a real payment smoke test. Use Node 22.12+ LTS or 24 LTS and npm. Run `npm ci` once, then start the testnet setup with one command.
-
-```sh
-npm run setup
-```
-
-The first run generates dedicated testnet keys in an ignored .env file. It reuses those keys on subsequent runs. The variables are OWNER_SECRET, BOOKKEEPER_SECRET, RECIPIENT_1_SECRET, RECIPIENT_2_SECRET and RECIPIENT_3_SECRET. Keep all five local. Setup writes sample.csv for these three recipients (2 + 3 + 4 USDC), funds the five accounts via Friendbot, and establishes Circle USDC trustlines for the owner and recipients. Rerun setup after an interrupted network request.
-
-1. Choose USDC and Stellar Testnet at [Circle Faucet](https://faucet.circle.com/). Use the public owner address printed as `Faucet destination`.
-2. Run `npm run verify`. Check the owner has received test USDC and the final line reads `3 recipients, 9 test USDC`.
-3. Run `npm run transfer` for a single 0.01 test USDC payment from the owner to recipient 1. The command records its hash locally before submission. Repeating it checks the previous hash. If the result is unknown, inspect the transaction on Horizon before considering another payment.
-4. Run `npm run verify` again. Recipient 1 should have gained 0.01 USDC.
-
-## Testnet evidence
-
-| Item | Value |
-| --- | --- |
-| USDC Stellar Asset Contract | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
-| [Owner on Horizon](https://horizon-testnet.stellar.org/accounts/GBWZNSF5APX6DORW6RDE5CADH7IRLHD3XVGW6SV3QFHBIXBUDIXDRXWN) | Original demo account |
-| Owner → recipient 1, 0.01 test USDC | [e952f9f83fe835f03780f4ef54d4b5642d5b87831f0169f297bb6cbcd77a8385](https://stellar.expert/explorer/testnet/tx/e952f9f83fe835f03780f4ef54d4b5642d5b87831f0169f297bb6cbcd77a8385) |
-| Smart account | `CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ` |
-| Payout contract | `CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B` |
-| Approval | [2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567](https://stellar.expert/explorer/testnet/tx/2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567) |
-| Execution | [9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e](https://stellar.expert/explorer/testnet/tx/9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e) |
-
-The account setup uses live Horizon and Friendbot. The Day 1 transfer uses Stellar's classic payment operation. The delegated probe and batch escrow run on Testnet. The React screens are planned.
-
-## Development pins
-
-Rust 1.97.1 with wasm32v1-none, soroban-sdk 30.0.0 and [Stellar CLI 30.0.1](https://github.com/stellar/stellar-cli/releases/tag/v30.0.1). Check `rustc --version` and `stellar --version`. The CLI and Rust are needed for contract development only. See stellar-toolchain.json for the OpenZeppelin 0.8.0 account WASM digest recognized by Smart Account Kit 0.11.1. JavaScript versions are locked in package-lock.json.
+See the [developer guide](docs/development.md) for the original deployment, CSV format, pinned tools and additional proof scripts.

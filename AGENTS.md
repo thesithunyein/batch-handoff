@@ -1,11 +1,8 @@
 # Batch Handoff
 
-Day 3 uses `stellar contract build --package batch` and `cargo test -p batch --lib --locked`. Use docs/evidence.md for a read-only check. Each new `npm run day3` pays 9 test USDC. Preserve the ignored .day3-run.json after an interruption so a retry checks the same ID. Keep the published day3.json intact.
-
-Day 2 verification uses `npm run day2`. It submits an allowed testnet ping and simulates a signed out-of-scope call. For independent identities, follow README's fresh deployment steps. Keep the published day2.json intact and use ignored day2.local.json for personal deployments.
-
-Use only Stellar Testnet. Run `npm ci`, then `npm run setup` to create local testnet identities and update sample.csv for those keys. Use `npm run verify` for read-only checks. Run `npm run transfer` only for the explicit 0.01 USDC smoke test after funding the owner.
-
-Keep .env and .tools/ private. Never print signing keys or expose them through Vite. Review git status and staged files before publishing. Preserve the public example CSV when experimenting with fresh identities. Keep the WASM digest and tool versions aligned with stellar-toolchain.json, Cargo.toml and rust-toolchain.toml.
-
-Record confirmed testnet hashes separately from simulation results. Update README as features ship.
+- Use Stellar Testnet only. Keep the Rust contracts, published deployments, generated bindings and WASM hashes frozen. Never send mainnet funds or expose seeds. Preserve day2.json, day3.json, stellar-toolchain.json and both sample CSV formats.
+- The judge path on Windows, Linux and macOS is `npm run demo:fresh` from the repo root with Node 22.12+ LTS or 24 LTS and npm. Use portable Node APIs and npm scripts. No Stellar CLI or Rust is needed for this path. The SDK verifies the existing WASMs by hash, then deploys isolated instances with a self-issued DEMO asset. Never label that asset USDC.
+- Preserve .env, .env.judge, .judge.local.json, .judge-run.json, .day3-run.json and .tools/ locally. Do not commit them or print private keys. Never serve the demo signer publicly. The original `npm run demo` uses the matching Testnet owner and bookkeeper in .env. `npm run dev` uses wallet signing. The app loads amounts and status from the contract.
+- Run `npm ci`, `npm run typecheck`, `npm run build`, `npm run build:viewer` and `cargo test --workspace --locked` for release checks. CI runs these checks plus `npm run demo:fresh -- --setup-only` and `npm run test:judge` on Ubuntu and macOS. The latter pays 9 DEMO, simulates the duplicate and checks balances. Keep Testnet failures visible. Inspect journals and printed hashes after interruptions before retrying.
+- The public receipt viewer is isolated in viewer/. Deploy only viewer-dist/ with vercel.json. Never add wallet imports, signing routes, private environment variables or submission methods to that build. Check read-only receipts against docs/evidence.md.
+- Original deployment scripts move test USDC. `npm run day3` pays 9, `npm run day4` normally pays 0.03 and refunds other batches. Use `npm run verify` for read-only balances. Record submitted successes, ledger failures and simulations separately. Keep README, evidence and screenshot links current. Check staged files and build outputs for secrets before pushing.

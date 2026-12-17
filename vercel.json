@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build:viewer",
+  "outputDirectory": "viewer-dist",
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      { "key": "Content-Security-Policy", "value": "default-src 'self'; connect-src https://soroban-testnet.stellar.org https://horizon-testnet.stellar.org; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" },
+      { "key": "Referrer-Policy", "value": "no-referrer" },
+      { "key": "X-Content-Type-Options", "value": "nosniff" }
+    ]
+  }]
+}

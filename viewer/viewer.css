@@ -1,0 +1,117 @@
+body {
+  margin: 0;
+}
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+.lookup {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 20px 24px;
+  margin-bottom: 24px;
+}
+.lookup input {
+  width: min(350px, 42vw);
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0 12px;
+  cursor: text;
+}
+.lookup .primary {
+  max-width: 140px;
+  height: 44px;
+  margin: 0;
+}
+.lookup .text {
+  margin-left: auto;
+}
+code {
+  font:
+    13px/1.55 ui-monospace,
+    Consolas,
+    monospace;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+td a {
+  color: #394460;
+  font-weight: 500;
+  gap: 14px;
+}
+.avatar {
+  flex: none;
+}
+td:last-child,
+th:last-child {
+  text-align: right;
+  padding-right: 26px;
+}
+td:last-child {
+  font-weight: 640;
+}
+.links {
+  padding: 24px;
+  margin-top: 20px;
+}
+.tx {
+  padding: 15px 0;
+  border-bottom: 1px solid var(--line);
+}
+.tx code {
+  margin-left: auto;
+}
+.links p {
+  margin-top: 14px;
+}
+.contract {
+  display: block;
+  color: var(--muted);
+  margin-top: 10px;
+}
+.pair b {
+  text-align: right;
+}
+@media (max-width: 740px) {
+  .lookup {
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 16px;
+  }
+  .lookup input {
+    flex: auto;
+  }
+  .lookup .primary {
+    max-width: 120px;
+  }
+  .head {
+    flex-wrap: wrap;
+  }
+  .head h2 {
+    font-size: 15px;
+  }
+  .tx {
+    flex-wrap: wrap;
+  }
+  .tx code {
+    font-size: 11px;
+  }
+  td:first-child {
+    padding-left: 12px;
+  }
+  .avatar {
+    display: none;
+  }
+  td a {
+    padding: 10px 0;
+    gap: 3px;
+  }
+  .bar .mode {
+    font-size: 9px;
+  }
+  .head button {
+    font-size: 12px;
+  }
+}
