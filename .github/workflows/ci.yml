@@ -1,4 +1,4 @@
-name: CI
+name: Build and unit tests
 on:
   push:
   pull_request:
@@ -11,7 +11,7 @@ jobs:
   verify:
     name: Verify on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
@@ -28,23 +28,5 @@ jobs:
       - run: npm run typecheck
       - run: npm run build
       - run: npm run build:viewer
-      - name: Testnet setup and payout with duplicate rejection
-        shell: bash
-        run: |
-          retry() {
-            for attempt in 1 2 3; do
-              echo "Attempt $attempt/3 — $*"
-              if "$@"; then return 0; fi
-              if [ "$attempt" -lt 3 ]; then
-                echo "::warning::Testnet command failed on attempt $attempt. Retrying $*"
-                sleep $((15 * attempt))
-              fi
-            done
-            echo "::error::Testnet failed after three attempts — $*"
-            return 1
-          }
-          retry npm run demo:fresh -- --setup-only
-          retry npm run test:judge
       - name: Test frozen contracts with the pinned Rust toolchain
-        if: ${{ !cancelled() }}
         run: cargo test --workspace --locked
