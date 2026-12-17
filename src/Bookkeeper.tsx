@@ -7,6 +7,7 @@ import {
   Play,
   RefreshCw,
   ShieldCheck,
+  ReceiptText,
 } from 'lucide-react'
 import { contract, exact, units, wait, fresh } from './chain'
 import { read, local, demo } from './api'
@@ -219,6 +220,7 @@ export function Bookkeeper({
           <section>
             <div className="card list">
               <div className="head">
+                <span className="panel-icon"><ReceiptText aria-hidden="true" /></span>
                 <h2>{executed ? 'Payment receipt' : 'Approved payouts'}</h2>
                 <small>{batch.rows.length}</small>
                 <div className="spacer" />

@@ -6,6 +6,9 @@ import {
   Check,
   CheckCircle2,
   CircleAlert,
+  ClipboardCheck,
+  Send,
+  Users,
   Download,
   FileSpreadsheet,
   LoaderCircle,
@@ -30,7 +33,7 @@ import {
   type Report,
 } from './chain'
 
-import { Wordmark, TestMode, Currency, CopyText, TxLink, Details, ErrorNotice, statusLabel } from './product'
+import { BrandMark, TestMode, Currency, CopyText, TxLink, Details, ErrorNotice, statusLabel } from './product'
 import { Bookkeeper, remember } from './Bookkeeper'
 type Row = Payment & { name: string }
 type Receipt = { id: string; hash: string; cancelHash?: string; status: string }
@@ -229,7 +232,7 @@ function App() {
     <>
       <header>
         <div className="wrap bar">
-          <Wordmark />
+          <BrandMark />
           <nav className="roles" aria-label="Role">
             {['Approve', 'Send'].map((label, i) => (
               <button
@@ -246,6 +249,7 @@ function App() {
                   else if (!i) refresh((v) => v + 1)
                 }}
               >
+                {i === 0 ? <ClipboardCheck aria-hidden="true" /> : <Send aria-hidden="true" />}
                 {label}
               </button>
             ))}
@@ -299,6 +303,7 @@ function App() {
             <section>
               <div className="card list">
                 <div className="head">
+                  <span className="panel-icon"><Users aria-hidden="true" /></span>
                   <h2>People</h2>
                   <small>{rows.length} / 5</small>
                   <div className="spacer" />

@@ -1,20 +1,25 @@
 import { useState } from 'react'
+import brandMarkUrl from '../public/icon.svg?no-inline'
+import usdcUrl from '../public/usdc.svg?no-inline'
 import { ArrowUpRight, Check, Copy } from 'lucide-react'
 
 export const testHint = 'Payments use test funds on Stellar Testnet. No real money moves.'
 export const short = (value: string) =>
   value.length > 12 ? value.slice(0, 4) + '…' + value.slice(-4) : value
 
-export function Wordmark() {
-  return <div className="brand"><span className="brand-mark" aria-hidden="true"><i/><i/></span>Batch Handoff</div>
+export function BrandMark({ decorative = false }: { decorative?: boolean }) {
+  return <img className="brand-mark" src={brandMarkUrl} alt={decorative ? '' : 'Batch Handoff'} width={36} height={36} />
 }
-export function TestMode() {
-  return <span className="mode" title={testHint} tabIndex={0}><i/>Test mode<span className="test-tip" role="tooltip">{testHint}</span></span>
+export function UsdcBadge() {
+  return <span className="usdc-badge"><img src={usdcUrl} alt="" width={32} height={32} /><span>USDC</span></span>
+}
+export function TestMode({ label = 'Test mode' }: { label?: string }) {
+  return <span className="mode" title={testHint} tabIndex={0}><i aria-hidden="true"/>{label}<span className="test-tip" role="tooltip">{testHint}</span></span>
 }
 export function Currency({ testAsset = false }: { testAsset?: boolean }) {
   return testAsset
     ? <span className="currency-test" title={testHint} tabIndex={0}>Test USD<span className="test-tip" role="tooltip">{testHint}</span></span>
-    : <span>USD</span>
+    : <UsdcBadge />
 }
 export function statusLabel(status: string) {
   return ({ Pending: 'Ready', Executed: 'Paid', Confirming: 'Checking' } as Record<string,string>)[status] ?? status

@@ -10,7 +10,6 @@ import { rpc } from '../stellar-toolchain.json'
 
 export const contract = batch
 export const explorer = 'https://stellar.expert/explorer/testnet/'
-export const sample = '14790385164248516495'
 
 async function query<T>(
   method: 'getLedgerEntries' | 'getLatestLedger',
@@ -46,7 +45,7 @@ export async function receipt(id: string) {
   const entry = result.entries?.find((e) => e.key === key)
   if (!entry)
     throw Error(
-      'No live batch found on the published USDC contract. Check the ID or try the example.',
+      'No live batch found on the published USDC contract. Check the payout ID.',
     )
   const data = xdr.LedgerEntryData.fromXdr(entry.xdr, 'base64')
   if (data.type !== 'contractData') throw Error('Unexpected ledger entry.')

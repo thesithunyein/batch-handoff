@@ -4,6 +4,10 @@
   "installCommand": "npm ci",
   "buildCommand": "npm run build:viewer",
   "outputDirectory": "viewer-dist",
+  "rewrites": [
+    { "source": "/help", "destination": "/help/index.html" },
+    { "source": "/docs", "destination": "/docs/index.html" }
+  ],
   "headers": [{
     "source": "/(.*)",
     "headers": [
