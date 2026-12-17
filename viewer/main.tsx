@@ -1,7 +1,7 @@
+import { Wordmark, TestMode, CopyText, TxLink, Details, ErrorNotice, statusLabel } from '../src/product'
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowUpRight,
   CheckCircle2,
   Search,
   Link2,
@@ -9,11 +9,10 @@ import {
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '../src/style.css'
+import '../src/bookkeeper.css'
 import './viewer.css'
-import icon from '../public/icon.svg'
 import {
   contract,
-  explorer,
   history as transactions,
   receipt,
   sample,
@@ -73,25 +72,18 @@ function App() {
     <>
       <header>
         <div className="wrap bar">
-          <div className="brand">
-            <img src={icon} alt="" />
-            Batch Handoff
-          </div>
+          <Wordmark />
           <span className="role">Receipts</span>
           <div className="spacer" />
-          <div className="mode">
-            <i />
-            STELLAR TESTNET
-          </div>
+          <TestMode />
         </div>
       </header>
       <main className="wrap">
         <div className="intro">
           <div>
-            <h1>Verify a payout</h1>
+            <h1>Check a payout</h1>
             <p>
-              Look up a batch on the published Circle USDC contract. No wallet
-              required.
+              See who was paid and when.
             </p>
           </div>
         </div>
@@ -102,14 +94,14 @@ function App() {
             void load(id)
           }}
         >
-          <label htmlFor="id">Batch ID</label>
+          <label htmlFor="id">Payout ID</label>
           <input
             id="id"
             inputMode="numeric"
             autoComplete="off"
             value={id}
             onChange={(e) => setId(e.target.value)}
-            placeholder="Enter a batch ID"
+            placeholder="Payout ID"
           />
           <button className="primary" disabled={loading || !id.trim()}>
             <Search />
@@ -120,16 +112,14 @@ function App() {
           </button>
         </form>
         {error && (
-          <div role="alert" className="notice">
-            {error}
-          </div>
+          <ErrorNotice error={error}/>
         )}
         {data && (
           <div className="grid">
             <section>
               <div className="card list">
                 <div className="head">
-                  <h2>Batch {data.id}</h2>
+                  <h2>People</h2>
                   <div className="spacer" />
                   <button
                     onClick={async () => {
@@ -145,23 +135,15 @@ function App() {
                   <table>
                     <thead>
                       <tr>
-                        <th>Recipient address</th>
-                        <th>USDC</th>
+                        <th>Wallet</th>
+                        <th>Amount</th>
                       </tr>
                     </thead>
                     <tbody>
                       {data.rows.map(([address, n], i) => (
                         <tr key={i}>
                           <td>
-                            <a
-                              href={explorer + 'account/' + address}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              <span className={'avatar a' + i}>R{i + 1}</span>
-                              <code>{address}</code>
-                              <ArrowUpRight />
-                            </a>
+                            <div className="person"><span className="avatar">R{i + 1}</span><CopyText value={address} label="wallet address"/></div>
                           </td>
                           <td>{amount(n)}</td>
                         </tr>
@@ -171,57 +153,39 @@ function App() {
                 </div>
                 <div className="foot">
                   <ShieldCheck />
-                  Read from ledger {data.ledger.toLocaleString('en-US')}
+                  Payout verified
                 </div>
               </div>
               <div className="card links">
                 <h2>Transactions</h2>
                 {!links ? (
-                  <p>Checking Testnet history…</p>
+                  <p>Finding transactions…</p>
                 ) : (
                   <>
                     {links.links.map((t) => (
-                      <a
-                        className="tx"
-                        href={explorer + 'tx/' + t.hash}
-                        target="_blank"
-                        rel="noreferrer"
-                        key={t.hash}
-                      >
-                        <span>
-                          {t.label}
-                          {t.success ? '' : ' · Failed'}
-                        </span>
-                        <code title={t.hash}>
-                          {t.hash.slice(0, 10)}…{t.hash.slice(-8)}
-                        </code>
-                        <ArrowUpRight />
-                      </a>
+                      <div className="tx" key={t.hash}>
+                        <span>{t.label === 'Execution' ? 'Payment' : t.label}{t.success ? '' : ' · Failed'}</span>
+                        <TxLink hash={t.hash} label={'Open '+t.label.toLowerCase()+' transaction'}/>
+                      </div>
                     ))}
                     {(links.partial || !links.links.length) && (
-                      <p>
-                        Some transaction links are unavailable. The batch above
-                        comes directly from contract storage.
-                      </p>
+                      <p>Some transaction links are unavailable.</p>
                     )}
-                    <p className="hint">
-                      Matches from the latest 200 operations per owner and
-                      bookkeeper account.
-                    </p>
+
                   </>
                 )}
               </div>
             </section>
             <aside className="card">
               <div className="summary">
-                <h2>Batch summary</h2>
+                <h2>Summary</h2>
                 <span
                   className={
                     'pill ' + (data.status === 'Executed' ? '' : 'checking')
                   }
                 >
                   {data.status === 'Executed' && <CheckCircle2 />}
-                  {data.status}
+                  {statusLabel(data.status)}
                 </span>
               </div>
               <div className="amountLabel">
@@ -229,10 +193,10 @@ function App() {
                   ? 'Total paid'
                   : data.status === 'Cancelled'
                     ? 'Total refunded'
-                    : 'Batch total'}
+                    : 'Payout total'}
               </div>
               <div className="amount">
-                {amount(data.total)} <span>USDC</span>
+                {amount(data.total)} <span>USD</span>
               </div>
               <div className="pair">
                 Recipients<b>{data.rows.length}</b>
@@ -247,14 +211,7 @@ function App() {
                 </b>
               </div>
               <hr />
-              <a
-                href={explorer + 'contract/' + contract}
-                target="_blank"
-                rel="noreferrer"
-              >
-                View contract <ArrowUpRight />
-              </a>
-              <code className="contract">{contract}</code>
+              <Details lines={['Payout ID: '+data.id, 'Contract: '+contract, 'Ledger: '+data.ledger,...data.rows.map(([address])=>address),...(links?.links.map(t=>t.hash) ?? [])]}/>
             </aside>
           </div>
         )}

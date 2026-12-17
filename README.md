@@ -6,7 +6,7 @@ Small agencies often need a bookkeeper to pay contractors without giving them th
 
 | 1 · Approve | 2 · Release | 3 · Verify |
 | --- | --- | --- |
-| [![Owner review](docs/screenshots/judge-owner.png)](docs/screenshots/judge-owner.png) | [![Bookkeeper review](docs/screenshots/bookkeeper.png)](docs/screenshots/bookkeeper.png) | [![Payment receipt](docs/screenshots/receipt.png)](docs/screenshots/receipt.png) |
+| [![Owner review](docs/screenshots/after-approve-1280.png)](docs/screenshots/after-approve-1280.png) | [![Bookkeeper review](docs/screenshots/after-send-1280.png)](docs/screenshots/after-send-1280.png) | [![Payment receipt](docs/screenshots/after-receipt-1280.png)](docs/screenshots/after-receipt-1280.png) |
 
 ## Run in one command
 
@@ -16,12 +16,12 @@ From a clean clone on **macOS, Linux or Windows**, use Node **24 LTS** (or 22 LT
 npm run demo:fresh
 ```
 
-Allow a few minutes on first launch. Open [the local demo](http://127.0.0.1:4173) if the browser does not open automatically. The judge sandbox uses **DEMO**, a self-issued Stellar Testnet asset with no monetary value. The published deployment below uses Circle Testnet USDC.
+Allow a few minutes on first launch. Open [the local demo](http://127.0.0.1:4173) if the browser does not open automatically. The UI labels **DEMO** as **Test USD**. DEMO is a self-issued Stellar Testnet asset with no monetary value. The published deployment below uses Circle Testnet USDC.
 
-1. In **Owner**, wait for three Ready rows. Choose **Approve and fund** to lock 9 DEMO. Copy the ID when the batch is Pending.
-2. Switch to **Bookkeeper**. The latest ID opens automatically. You can also paste the ID or use **Recent batches**. Amounts, recipients, expiry and status come from the contract.
-3. Choose **Run batch**. Verify the 2, 3 and 4 DEMO payments on the receipt. Open the execution link in Stellar Expert.
-4. Choose **Run again** for the real `AlreadyExecuted` rejection during simulation. Switch back to Owner to confirm Executed. Stop with Ctrl+C.
+1. In **Approve**, wait for three Ready rows. Choose **Approve and lock funds**. Copy the payout ID once the summary shows Ready.
+2. Switch to **Send**. The latest ID opens automatically. You can also paste the ID or use **Recent payouts**. Amounts, recipients, expiry and status come from the contract.
+3. Choose **Send payments**. Verify the 2, 3 and 4 DEMO payments on the receipt. Open the execution link in Stellar Expert.
+4. Choose **Send again** to see **Already paid**. The app checks the repeat in simulation. Switch back to **Approve** to confirm Paid. Stop with Ctrl+C.
 
 The first run installs locked packages. Friendbot funds a local issuer, which creates the other accounts, establishes trustlines and issues 100 DEMO. The JS SDK checks the pinned WASM hashes on Testnet, creates independent contracts and verifies the delegated rule. Repeating the command reuses the ignored `.env.judge` and `.judge.local.json` and replenishes the owner below 9 DEMO. Keep those files private. Never expose the local signer through a tunnel or public host.
 

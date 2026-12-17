@@ -1,113 +1,16 @@
-.roles {
-  display: flex;
-  background: #f3f4fa;
-  padding: 4px;
-  border-radius: 10px;
-  gap: 2px;
-}
-.roles button {
-  padding: 8px 14px;
-  border-radius: 7px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.roles [aria-pressed='true'] {
-  background: white;
-  box-shadow: 0 1px 4px #1a226320;
-  color: var(--purple);
-}
-.assetBanner {
-  padding: 9px;
-  text-align: center;
-  color: #7e5310;
-  background: #fff6de;
-  font-size: 13px;
-}
-.finder {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 18px 23px;
-  margin-bottom: 22px;
-}
-.finder input {
-  border: 1px solid var(--line);
-  padding: 11px 14px;
-  border-radius: 8px;
-  width: 270px;
-  cursor: text;
-}
-.finder select {
-  padding: 9px;
-  color: var(--purple);
-  border: none;
-  font: inherit;
-  background: white;
-  cursor: pointer;
-}
-.finder > svg,
-.empty svg {
-  color: var(--purple);
-}
-.keeper .notice {
-  margin-bottom: 20px;
-}
-.keeper .proof {
-  padding: 18px 24px;
-  margin-top: 20px;
-}
-.proof a {
-  font: 13px monospace;
-  overflow-wrap: anywhere;
-  margin-top: 10px;
-  display: block;
-}
-.proof svg {
-  vertical-align: middle;
-  margin-left: 6px;
-}
-.keeper .info div {
-  margin-right: 0;
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
-.keeper .info p {
-  max-width: none;
-}
-.keeper .info small {
-  display: block;
-  margin-top: 6px;
-}
-.empty {
-  text-align: center;
-  padding: 60px;
-  color: var(--muted);
-}
-.empty h2 {
-  margin: 14px;
-  color: #192139;
-}
-.empty svg {
-  width: 32px;
-  height: 32px;
-}
-@media (max-width: 860px) {
-  .finder {
-    flex-wrap: wrap;
-  }
-  .finder input {
-    width: 100%;
-  }
-  .finder .spacer {
-    display: none;
-  }
-  .roles {
-    order: 4;
-  }
-  .bar {
-    gap: 10px;
-  }
-  .keeper .receipt div {
-    flex-wrap: wrap;
-  }
+.roles { display: inline-flex; align-items: center; gap: 4px; }
+.roles button { color: var(--muted); min-height: 40px; padding: 8px 12px; font-weight: 500; border-radius: 8px; }
+.roles [aria-pressed=true] { color: var(--accent); background: #edf2ff; }
+.finder, .lookup { display: flex; align-items: center; gap: 12px; padding: 16px; margin-bottom: 24px; flex-wrap: wrap; }
+.finder input, .lookup input { flex: 1; min-width: 112px; max-width: 280px; }
+.finder .spacer { min-width: 0; }
+.finder select { color: #424b5b; max-width: 184px; }
+.proof, .links { padding: 16px; margin-top: 16px; }
+.proof > p { margin-block: 8px; }
+.empty { text-align: center; color: var(--muted); padding: 32px; }
+.empty svg { margin-bottom: 8px; }
+@media(max-width: 460px) {
+  .roles { order: 4; }
+  .finder, .lookup { gap: 8px; }
+  .finder .spacer { flex-basis: 100%; height: 0; }
 }

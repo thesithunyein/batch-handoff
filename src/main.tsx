@@ -2,18 +2,15 @@ import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import Papa from 'papaparse'
 import {
-  ArrowUpRight,
   CalendarDays,
   Check,
   CheckCircle2,
   CircleAlert,
-  Copy,
   Download,
   FileSpreadsheet,
   LoaderCircle,
   LockKeyhole,
   RefreshCw,
-  ShieldCheck,
   Trash2,
   Upload,
   Wallet,
@@ -23,7 +20,6 @@ import './style.css'
 import { check, connect, demo, confirmTx, read, submit } from './api'
 import {
   contract,
-  currency,
   bookkeeper,
   fresh,
   exact,
@@ -34,12 +30,11 @@ import {
   type Report,
 } from './chain'
 
+import { Wordmark, TestMode, Currency, CopyText, TxLink, Details, ErrorNotice, statusLabel } from './product'
 import { Bookkeeper, remember } from './Bookkeeper'
 type Row = Payment & { name: string }
 type Receipt = { id: string; hash: string; cancelHash?: string; status: string }
 const storage = 'batch-handoff:' + contract + (demo ? ':demo' : ':wallet')
-const short = (s: string) =>
-  s.length > 16 ? s.slice(0, 6) + '…' + s.slice(-6) : s
 const money = (n: bigint) => {
   const cents = (n + 50000n) / 100000n
   return (
@@ -78,35 +73,6 @@ function parse(csv: string): Row[] {
     return { name, address, amount }
   })
 }
-function CopyText({ value, full = false }: { value: string; full?: boolean }) {
-  const [copied, setCopied] = useState(false)
-  return (
-    <button
-      className="copy"
-      title={value}
-      onClick={async () => {
-        await navigator.clipboard.writeText(value)
-        setCopied(true)
-        setTimeout(() => setCopied(false), 1500)
-      }}
-    >
-      {full ? value : short(value)}
-      {copied ? <Check /> : <Copy />}
-    </button>
-  )
-}
-function Link({ hash }: { hash: string }) {
-  return (
-    <a
-      title={hash}
-      href={'https://stellar.expert/explorer/testnet/tx/' + hash}
-      target="_blank"
-      rel="noreferrer"
-    >
-      {short(hash)} <ArrowUpRight />
-    </a>
-  )
-}
 function App() {
   const [keeper, setKeeper] = useState(false)
   const file = useRef<HTMLInputElement>(null)
@@ -130,7 +96,7 @@ function App() {
     (!report.balance
       ? 'Owner balance unavailable. Retry validation.'
       : total > balance
-        ? 'The owner has insufficient ' + currency + '.'
+        ? 'The owner has insufficient funds.'
         : !(expiryTime > Date.now() / 1000)
           ? 'Choose a future expiry.'
           : '')
@@ -216,7 +182,7 @@ function App() {
     }
     const current: Receipt = JSON.parse(saved)
     setReceipt(current)
-    void task('Checking batch', () => sync(current))
+    void task('Checking payout', () => sync(current))
   }, [])
   useEffect(() => {
     if (!rows.length) return
@@ -233,7 +199,7 @@ function App() {
     }
   }, [rows, version])
   const fund = () =>
-    task('Funding batch', async () => {
+    task('Locking funds', async () => {
       const id = crypto.getRandomValues(new BigUint64Array(1))[0].toString()
       const hash = await submit({
         type: 'fund',
@@ -263,16 +229,9 @@ function App() {
     <>
       <header>
         <div className="wrap bar">
-          <div className="brand">
-            <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden="true">
-              <path fill="#5946e8" d="M1 10 18 1l17 9-17 9z" />
-              <path fill="#998dfa" d="M1 18l6-3 11 6 11-6 6 3-17 9z" />
-              <path fill="#5946e8" d="M1 26l6-3 11 6 11-6 6 3-17 9z" />
-            </svg>
-            Batch Handoff
-          </div>
+          <Wordmark />
           <nav className="roles" aria-label="Role">
-            {['Owner', 'Bookkeeper'].map((label, i) => (
+            {['Approve', 'Send'].map((label, i) => (
               <button
                 key={label}
                 disabled={!!busy}
@@ -292,10 +251,7 @@ function App() {
             ))}
           </nav>
           <div className="spacer" />
-          <span className={'mode ' + (demo ? 'demo' : '')}>
-            <i />
-            {demo ? 'TESTNET DEMO MODE' : 'STELLAR TESTNET'}
-          </span>
+          <TestMode />
           {connected ? (
             <div className="wallet">
               <Wallet />
@@ -309,12 +265,6 @@ function App() {
           )}
         </div>
       </header>
-      {fresh && (
-        <div className="assetBanner">
-          Judge sandbox · DEMO is a self-issued test asset with no monetary
-          value.
-        </div>
-      )}
       {keeper ? (
         <Bookkeeper
           connected={connected}
@@ -326,11 +276,11 @@ function App() {
         <main className="wrap">
           <div className="intro">
             <div>
-              <h1>{receipt ? 'Batch details' : 'New payout batch'}</h1>
+              <p className="role-label">Owner</p><h1>{receipt ? 'Payout details' : 'New payout'}</h1>
               <p>
                 {receipt
-                  ? 'Review your funded batch and track its status.'
-                  : 'Review recipients and fund a batch for your bookkeeper to execute.'}
+                  ? 'Follow your payout from approval to payment.'
+                  : 'Approve once. Your bookkeeper sends it later.'}
               </p>
             </div>
             {!receipt && (
@@ -340,11 +290,16 @@ function App() {
               </a>
             )}
           </div>
-          <div className="grid">
+          {!receipt && <ol className="steps" aria-label="Payout progress">
+<li aria-current={!rows.length ? 'step' : undefined}>Add people</li>
+<li aria-current={rows.length && (!report || invalid) ? 'step' : undefined}>Review</li>
+<li aria-current={rows.length && report && !invalid ? 'step' : undefined}>Approve</li>
+</ol>}
+<div className="grid">
             <section>
               <div className="card list">
                 <div className="head">
-                  <h2>Recipients</h2>
+                  <h2>People</h2>
                   <small>{rows.length} / 5</small>
                   <div className="spacer" />
                   {!receipt && (
@@ -357,6 +312,7 @@ function App() {
                         Use sample
                       </button>
                       <input
+                        aria-label="Upload payout CSV"
                         ref={file}
                         type="file"
                         accept=".csv,text/csv"
@@ -386,15 +342,16 @@ function App() {
                     </>
                   )}
                 </div>
+                {!rows.length && <p className="empty-copy">Upload a CSV to add people.</p>}
                 <div className="scroll">
                   <table>
                     <thead>
                       <tr>
                         <th>Name</th>
                         <th>Address</th>
-                        <th>Amount ({currency})</th>
+                        <th>Amount</th>
                         <th>Status</th>
-                        {!receipt && <th />}
+                        {!receipt && <th scope="col"><span className="sr-only">Actions</span></th>}
                       </tr>
                     </thead>
                     <tbody>
@@ -418,7 +375,7 @@ function App() {
                             <td>
                               <CopyText value={r.address} />
                             </td>
-                            <td title={exact(units(r.amount)) + ' ' + currency}>
+                            <td title={exact(units(r.amount)) + ' ' + (fresh ? 'Test USD' : 'USD')}>
                               {units(r.amount) ? money(units(r.amount)) : '—'}
                             </td>
                             <td>
@@ -493,53 +450,37 @@ function App() {
                 {report?.errors.map(
                   (e, i) =>
                     e && (
-                      <div key={i} className="notice" role="alert">
-                        {e}
-                      </div>
+                      <ErrorNotice key={i} error={e}/>
                     ),
                 )}
-              </div>
-              <div className="info">
-                <ShieldCheck />
-                <div>
-                  <h3>Protected by escrow</h3>
-                  <p>
-                    Your bookkeeper can only release the exact payouts you
-                    approve. You can cancel for a full refund until the batch is
-                    executed.
-                  </p>
-                </div>
-                <img src="/escrow.svg" alt="" />
               </div>
             </section>
             <aside className="card">
               <div className="summary">
-                <h2>Batch summary</h2>
-                {receipt && (
-                  <span className="pill checking">{receipt.status}</span>
-                )}
+                <h2>Summary</h2>
+                <span className={'pill '+(receipt?.status === 'Executed' ? '' : 'checking')}>{receipt ? statusLabel(receipt.status) : 'Draft'}</span>
               </div>
               <div className="amountLabel">
                 {refunded ? 'Refunded to owner' : 'Total payout'}
               </div>
-              <div className="amount" title={exact(total) + ' ' + currency}>
-                {money(total)} <span>{currency}</span>
+              <div className="amount" title={exact(total) + ' ' + (fresh ? 'Test USD' : 'USD')}>
+                {money(total)} <Currency testAsset={!!fresh} />
               </div>
               {rows.some((r) => units(r.amount) % 100000n !== 0n) && (
                 <p className="hint">
-                  Rounded for display. Exact total {exact(total)} {currency}.
+                  Rounded for display. Exact total {exact(total)} {fresh ? 'Test USD' : 'USD'}.
                 </p>
               )}
               <div className="pair">
                 <span>Owner balance</span>
                 <b title={report?.balance || ''}>
-                  {report?.balance ? money(balance) + ' ' + currency : '—'}
+                  {report?.balance ? money(balance) + (fresh ? ' Test USD' : ' USD') : '—'}
                 </b>
               </div>
               <hr />
               {!receipt ? (
                 <>
-                  <label htmlFor="expiry">Batch expiry</label>
+                  <label htmlFor="expiry">Expiry date</label>
                   <div className="picker">
                     <CalendarDays />
                     <input
@@ -556,19 +497,20 @@ function App() {
               ) : (
                 <div className="receipt">
                   <div>
-                    Batch ID <CopyText full value={receipt.id} />
+                    Payout ID <CopyText full value={receipt.id} label="payout ID" />
                   </div>
                   <div>
-                    Funding <Link hash={receipt.hash} />
+                    Funding <TxLink hash={receipt.hash} label="Open funding transaction" />
                   </div>
                   {receipt.cancelHash && (
                     <div>
-                      Refund <Link hash={receipt.cancelHash} />
+                      Refund <TxLink hash={receipt.cancelHash} label="Open refund transaction" />
                     </div>
                   )}
                   <div>
                     Expiry <b>{expiry}</b>
                   </div>
+                  <Details lines={['Payout ID: '+receipt.id, 'Funding: '+receipt.hash, ...(receipt.cancelHash ? ['Refund: '+receipt.cancelHash] : []), ...rows.map(r=>r.address)]}/>
                   <button
                     className="text"
                     disabled={!!busy}
@@ -580,9 +522,7 @@ function App() {
                 </div>
               )}
               {(error || problem) && (
-                <div role="alert" className="notice">
-                  {error || problem}
-                </div>
+                <ErrorNotice error={error || problem || ''}/>
               )}
               {busy ? (
                 <button disabled className="primary">
@@ -602,7 +542,7 @@ function App() {
                   onClick={fund}
                 >
                   <LockKeyhole />
-                  Approve and fund
+                  Approve and lock funds
                 </button>
               ) : ['Pending', 'Expired'].includes(receipt.status) ? (
                 <button
@@ -610,7 +550,7 @@ function App() {
                   disabled={!connected}
                   onClick={cancel}
                 >
-                  Cancel batch
+                  Cancel payout
                 </button>
               ) : (
                 (refunded || receipt.status === 'Executed') && (
@@ -623,7 +563,7 @@ function App() {
                       void sample()
                     }}
                   >
-                    New batch
+                    New payout
                   </button>
                 )
               )}
@@ -631,7 +571,7 @@ function App() {
                 {!connected
                   ? 'Connect the owner wallet to sign.'
                   : demo
-                    ? 'Testnet funds only. No real money.'
+                    ? 'Funds stay locked until sent.'
                     : 'You’ll sign in your wallet.'}
               </div>
             </aside>

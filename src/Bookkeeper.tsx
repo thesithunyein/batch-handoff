@@ -1,6 +1,6 @@
+import { Currency, TxLink, Details, ErrorNotice, statusLabel } from './product'
 import { useEffect, useState, type ComponentType } from 'react'
 import {
-  ArrowUpRight,
   CheckCircle2,
   History,
   LoaderCircle,
@@ -8,7 +8,7 @@ import {
   RefreshCw,
   ShieldCheck,
 } from 'lucide-react'
-import { contract, currency, exact, units, wait } from './chain'
+import { contract, exact, units, wait, fresh } from './chain'
 import { read, local, demo } from './api'
 import './bookkeeper.css'
 
@@ -133,7 +133,7 @@ export function Bookkeeper({
     if (input) void load(input)
   }, [])
   const run = () =>
-    task('Checking authorization', async () => {
+    task('Checking payout', async () => {
       const existing = attempt(id)
       if (existing && !existing.confirmed) {
         setTicket(existing)
@@ -171,8 +171,8 @@ export function Bookkeeper({
     <main className="wrap keeper">
       <div className="intro">
         <div>
-          <h1>Run a payout batch</h1>
-          <p>Review the owner’s approved payouts before releasing funds.</p>
+          <p className="role-label">Bookkeeper</p><h1>Ready to send</h1>
+          <p>Payouts your owner approved.</p>
         </div>
       </div>
       <form
@@ -182,29 +182,29 @@ export function Bookkeeper({
           void load(input)
         }}
       >
-        <label htmlFor="batch-id">Batch ID</label>
+        <label htmlFor="batch-id">Payout ID</label>
         <input
           autoComplete="off"
           inputMode="numeric"
           id="batch-id"
           value={input}
           disabled={!!busy}
-          placeholder="Enter a batch ID"
+          placeholder="Payout ID"
           onChange={(e) => setInput(e.target.value)}
         />
         <button className="secondary" disabled={!!busy || !input.trim()}>
-          Load batch
+          Look up
         </button>
         <div className="spacer" />
         <History />
         <select
-          aria-label="Recent batches"
+          aria-label="Recent payouts"
           disabled={!!busy || !recent.length}
           value=""
           onChange={(e) => void load(e.target.value)}
         >
           <option disabled value="">
-            Recent batches
+            Recent payouts
           </option>
           {recent.map((n) => (
             <option key={n}>{n}</option>
@@ -212,9 +212,7 @@ export function Bookkeeper({
         </select>
       </form>
       {(error || walletError) && (
-        <div className="notice" role="alert">
-          {error || walletError}
-        </div>
+        <ErrorNotice error={error || walletError}/>
       )}
       {batch ? (
         <div className="grid">
@@ -226,7 +224,7 @@ export function Bookkeeper({
                 <div className="spacer" />
                 <span className={'pill ' + (executed ? '' : 'checking')}>
                   {executed && <CheckCircle2 />}
-                  {batch.status}
+                  {statusLabel(batch.status)}
                 </span>
               </div>
               <div className="scroll">
@@ -234,8 +232,8 @@ export function Bookkeeper({
                   <thead>
                     <tr>
                       <th>Recipient</th>
-                      <th>Stellar address</th>
-                      <th>Amount ({currency})</th>
+                      <th>Wallet</th>
+                      <th>Amount</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -250,7 +248,7 @@ export function Bookkeeper({
                         <td>
                           <CopyText value={row.address} />
                         </td>
-                        <td title={row.amount + ' ' + currency}>
+                        <td title={row.amount + ' ' + (fresh ? 'Test USD' : 'USD')}>
                           {money(units(row.amount))}
                         </td>
                       </tr>
@@ -260,7 +258,7 @@ export function Bookkeeper({
               </div>
               <div className="foot">
                 <ShieldCheck />
-                Verified on Stellar Testnet
+                Payout verified
                 <div className="spacer" />
                 <button disabled={!!busy} onClick={() => load(id)}>
                   <RefreshCw />
@@ -270,52 +268,36 @@ export function Bookkeeper({
             </div>
             {ticket && (
               <div className="card proof">
-                <h3>
-                  {ticket.confirmed
-                    ? 'Execution confirmed'
-                    : 'Checking transaction status'}
-                </h3>
-                <a
-                  target="_blank"
-                  rel="noreferrer"
-                  href={
-                    'https://stellar.expert/explorer/testnet/tx/' + ticket.hash
-                  }
-                >
-                  {ticket.hash}
-                  <ArrowUpRight />
-                </a>
+                <h3>{ticket.confirmed ? 'Payment sent' : 'Checking payment'}</h3>
+                {ticket.confirmed && <p>Paid. {batch.rows.length} people received {money(BigInt(batch.total))} <Currency testAsset={!!fresh}/>.</p>}
+                <TxLink hash={ticket.hash} label="Open payment transaction"/>
+                <Details lines={[ticket.hash, ...batch.rows.map(r=>r.address)]}/>
               </div>
             )}
             {rejected && (
               <div className="info" role="status">
                 <ShieldCheck />
                 <div>
-                  <h3>Already executed</h3>
-                  <p>
-                    The contract rejected the repeat. No second payment was
-                    sent.
-                  </p>
-                  <small>RPC simulation only · {rejected}</small>
+                  <h3>Already paid</h3><p>No one was charged twice.</p><small>Only a check. No payment sent.</small><Details lines={[rejected]}/>
                 </div>
               </div>
             )}
           </section>
           <aside className="card">
-            <h2>Batch summary</h2>
+            <h2>Summary</h2>
             <div className="amountLabel">
               {executed ? 'Total paid' : 'Total payout'}
             </div>
             <div
               className="amount"
-              title={exact(BigInt(batch.total)) + ' ' + currency}
+              title={exact(BigInt(batch.total)) + ' ' + (fresh ? 'Test USD' : 'USD')}
             >
-              {money(BigInt(batch.total))} <span>{currency}</span>
+              {money(BigInt(batch.total))} <Currency testAsset={!!fresh}/>
             </div>
             <hr />
             <div className="receipt">
               <div>
-                Batch ID <CopyText value={id} full />
+                Payout ID <CopyText value={id} full />
               </div>
               <div>
                 Expiry{' '}
@@ -346,12 +328,12 @@ export function Bookkeeper({
               ) : executed ? (
                 <>
                   <RefreshCw />
-                  Run again
+                  Send again
                 </>
               ) : (
                 <>
                   <Play />
-                  Run batch
+                  Send payments
                 </>
               )}
             </button>
@@ -361,19 +343,15 @@ export function Bookkeeper({
                 : !connected
                   ? 'Connect the bookkeeper wallet to sign.'
                   : executed
-                    ? 'Repeat checks use RPC simulation.'
-                    : 'Only the approved amounts can be paid.'}
+                    ? 'Check for a repeat payment.'
+                    : 'Send the amounts your owner approved.'}
             </p>
           </aside>
         </div>
       ) : (
         <div className="card empty">
           <History />
-          <h2>{busy || 'Load an approved batch'}</h2>
-          <p>
-            Paste an ID from the owner or select a recent batch from this
-            browser.
-          </p>
+          <p>{busy || 'Enter a payout ID to start.'}</p>
         </div>
       )}
     </main>
