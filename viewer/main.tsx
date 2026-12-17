@@ -15,6 +15,7 @@ import { contract, history as transactions, receipt } from './ledger'
 import { ViewerHeader } from './ViewerHeader'
 import { ViewerFooter } from './ViewerFooter'
 import { ReceiptIllustration } from './ReceiptIllustration'
+import { ComparePayments } from '../src/ComparePayments'
 
 const initial = new URLSearchParams(location.search).get('batch') ?? ''
 
@@ -63,6 +64,12 @@ function amount(n: bigint) {
   const part = (n % 10000000n).toString().padStart(7, '0')
   return (n / 10000000n).toLocaleString('en-US') +
     '.' + part.slice(0, 2) + part.slice(2).replace(/0+$/, '')
+}
+
+function exact(n: bigint) {
+  const whole = n / 10000000n
+  const fraction = (n % 10000000n).toString().padStart(7, '0')
+  return whole + '.' + fraction
 }
 
 function App() {
@@ -130,11 +137,7 @@ function App() {
   function downloadPayments() {
     if (data?.status !== 'Executed') return
     // Ledger addresses and amounts contain no spreadsheet formulas or CSV delimiters.
-    const rows = data.rows.map(([address, value]) => {
-      const whole = value / 10000000n
-      const fraction = (value % 10000000n).toString().padStart(7, '0')
-      return [address, whole + '.' + fraction, 'USDC', 'Stellar Testnet'].join(',')
-    })
+    const rows = data.rows.map(([address, value]) => [address, exact(value), 'USDC', 'Stellar Testnet'].join(','))
     const csv = ['payment_address,amount_paid,asset,network', ...rows].join('\r\n') + '\r\n'
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
     const link = document.createElement('a')
@@ -313,6 +316,10 @@ function App() {
                 )}
               </section>
             </div>
+
+            {data.status === 'Executed' && (
+              <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
+            )}
 
             <footer className="receipt-provenance">
               <div><ShieldCheck aria-hidden="true" />Verified on Stellar’s test network</div>

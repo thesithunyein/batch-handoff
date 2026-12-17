@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { contract, exact, units, wait, fresh } from './chain'
 import { read, local, demo } from './api'
+import { ComparePayments } from './ComparePayments'
 import './bookkeeper.css'
 
 const namespace = 'handoff:' + contract + ':'
@@ -283,6 +284,14 @@ export function Bookkeeper({
                   <h3>Already paid</h3><p>No one was charged twice.</p><small>Only a check. No payment sent.</small><Details lines={[rejected]}/>
                 </div>
               </div>
+            )}
+            {(executed || batch.status === 'Pending') && (
+              <ComparePayments
+                key={id + ':' + batch.status}
+                payments={batch.rows}
+                asset={fresh ? 'Test USD' : 'USDC'}
+                approved={!executed}
+              />
             )}
           </section>
           <aside className="card">

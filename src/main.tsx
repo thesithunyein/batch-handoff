@@ -1,6 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
-import Papa from 'papaparse'
+import { parsePayoutCsv as parse } from './payout-csv'
 import {
   CalendarDays,
   Check,
@@ -52,29 +52,6 @@ function date(days = 0) {
   return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
     .toISOString()
     .slice(0, 10)
-}
-function parse(csv: string): Row[] {
-  const { data, errors } = Papa.parse<string[]>(csv, {
-    skipEmptyLines: 'greedy',
-    delimiter: ',',
-  })
-  if (
-    errors.length ||
-    data
-      .shift()
-      ?.map((x) => x.trim())
-      .join(',') !== 'name,address,amount' ||
-    data.some((r) => r.length !== 3 || !r[0].trim())
-  )
-    throw Error(
-      'Use the CSV columns name,address,amount and fill in every name.',
-    )
-  if (!data.length || data.length > 5)
-    throw Error('Upload a CSV with 1 to 5 recipients.')
-  return data.map((r) => {
-    const [name, address, amount] = r.map((s) => s.trim())
-    return { name, address, amount }
-  })
 }
 function App() {
   const [keeper, setKeeper] = useState(false)

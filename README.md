@@ -10,6 +10,12 @@ Small agencies often need a bookkeeper to pay contractors without giving them th
 | --- | --- | --- |
 | [![Owner review](docs/screenshots/after-approve-1280.png)](docs/screenshots/after-approve-1280.png) | [![Bookkeeper review](docs/screenshots/after-send-1280.png)](docs/screenshots/after-send-1280.png) | [![Payment receipt](docs/screenshots/after-receipt-1280.png)](docs/screenshots/after-receipt-1280.png) |
 
+## Who it fits
+
+The intended team is a small agency that already pays contractors in USDC and needs a separate owner and bookkeeper to handle approvals and payments. CSV payout uploads and assigned approvers are established workflows in business payment tools. [Wise batch payments](https://wise.com/help/articles/2663240/guide-to-batch-payments) · [Mercury approval rules](https://support.mercury.com/hc/en-us/articles/28776049990548-Navigating-approvals)
+
+Batch Handoff uses Stellar to lock the exact payout, lets the delegate release it once, and gives the bookkeeper a way to compare the original spreadsheet with the payment record. The first pilot would test a recurring payout of up to five contractors who already have Stellar wallets set up for USDC. That pilot is pending.
+
 ## Run in one command
 
 From a clean clone on **macOS, Linux or Windows**, use Node **24 LTS** (or 22 LTS from 22.12), npm, a browser and an internet connection. No Stellar CLI, Rust, wallet extension, API key or author credentials are required.
@@ -21,7 +27,7 @@ npm run demo:fresh
 Allow a few minutes on first launch. Open [the local demo](http://127.0.0.1:4173) if the browser does not open automatically. The UI labels **DEMO** as **Test USD**. DEMO is a self-issued Stellar Testnet asset with no monetary value. The published deployment below uses Circle Testnet USDC.
 
 1. In **Approve**, wait for three Ready rows. Choose **Approve and lock funds**. Copy the payout ID once the summary shows Ready.
-2. Switch to **Send**. The latest ID opens automatically. You can also paste the ID or use **Recent payouts**. Amounts, recipients, expiry and status come from the contract.
+2. Switch to **Send**. The latest ID opens automatically. You can also paste the ID or use **Recent payouts**. Amounts, recipients, expiry and status come from the contract. If you uploaded a CSV, use **Compare with your payout file** before sending.
 3. Choose **Send payments**. Verify the 2, 3 and 4 DEMO payments on the receipt. Open the execution link in Stellar Expert.
 4. Choose **Send again** to see **Already paid**. The app checks the repeat in simulation. Switch back to **Approve** to confirm Paid. Stop with Ctrl+C.
 
@@ -57,9 +63,9 @@ OpenZeppelin 0.8.0's [CallContract rule](https://github.com/OpenZeppelin/stellar
 
 After `npm ci`, run `npm run build:viewer` and `npm run preview:viewer`. Open [the 9 USDC example](http://127.0.0.1:4174/?batch=14790385164248516495). Enter another published batch ID or copy a receipt link. The [Vercel setup](docs/viewer.md) builds only `viewer-dist/`. There is no wallet connection, signing service or key requirement.
 
-On a paid receipt, choose **Download CSV** to match payments to a contractor list. It contains the payment address, exact seven-decimal amount, asset and network for each recipient. The filename contains the payout ID. Recipient names stay in the owner's input file.
+On a paid receipt, open **Compare with your payout file** and choose the original `name,address,amount` CSV. The comparison checks each address and exact amount, independent of file order, and lists rows found on only one side. The file stays in the browser. The public viewer also offers **Download CSV** with the payment addresses, exact amounts, asset and network. The filename contains the payout ID.
 
-Use the [five-minute workflow test](docs/workflow-test.md) to see where a first-time owner or bookkeeper needs help.
+Try the comparison on the [published receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) with the [matching payout file](https://raw.githubusercontent.com/thesithunyein/batch-handoff/main/public/sample.csv). Use the [five-minute workflow test](docs/workflow-test.md) to see where a first-time owner or bookkeeper needs help.
 
 ## Verification and limitations
 
