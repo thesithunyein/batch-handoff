@@ -8,6 +8,7 @@ import { ViewerHeader } from './ViewerHeader'
 import { ViewerFooter } from './ViewerFooter'
 
 const repo = 'https://github.com/thesithunyein/batch-handoff'
+const testnetTx = 'https://stellar.expert/explorer/testnet/tx/'
 
 const questions = [
   {
@@ -34,6 +35,29 @@ const questions = [
     id: 'missing-receipt',
     question: 'What if I can’t find a receipt?',
     answer: 'Check that you copied the entire receipt link or payout ID. If it still doesn’t appear, ask the sender to confirm it. If the viewer couldn’t connect, try again later.',
+  },
+  {
+    id: 'download-payments',
+    question: 'Can I save a payment record?',
+    answer: 'Open a paid receipt and choose Download CSV. The file lists each payment address, exact amount, and test network. The filename contains the payout ID.',
+  },
+]
+
+const proofs = [
+  {
+    title: 'Open a paid receipt',
+    href: '/?batch=14790385164248516495',
+    description: 'Three payments of 2, 3, and 4 test USDC. Open Payment activity for the funding and payment links.',
+  },
+  {
+    title: 'Inspect a blocked second payment',
+    href: testnetTx + '659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f',
+    description: 'A submitted transaction failed after the payout had already been sent.',
+  },
+  {
+    title: 'Inspect a payout that rolled back',
+    href: testnetTx + 'c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4',
+    description: 'The last recipient could not receive USDC. All three payments failed together and the funds stayed in escrow.',
   },
 ]
 
@@ -81,6 +105,19 @@ function DocsPage() {
     <>
       <h1>Developer docs</h1>
       <p className="support-lead">Build, verify, or host Batch Handoff.</p>
+      <section className="card support-card support-proof" aria-labelledby="verify-payments">
+        <h2 id="verify-payments">Verify on Stellar</h2>
+        <ul className="support-guides">
+          {proofs.map(({ title, href, description }) => (
+            <li key={title}>
+              <a href={href}>
+                <span><strong>{title}</strong><span className="guide-description">{description}</span></span>
+                <ArrowUpRight aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
       <ul className="card support-guides">
         {guides.map(({ title, path, description }) => (
           <li key={title}>

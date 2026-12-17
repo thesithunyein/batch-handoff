@@ -127,6 +127,23 @@ function App() {
     }
   }
 
+  function downloadPayments() {
+    if (data?.status !== 'Executed') return
+    // Ledger addresses and amounts contain no spreadsheet formulas or CSV delimiters.
+    const rows = data.rows.map(([address, value]) => {
+      const whole = value / 10000000n
+      const fraction = (value % 10000000n).toString().padStart(7, '0')
+      return [address, whole + '.' + fraction, 'USDC', 'Stellar Testnet'].join(',')
+    })
+    const csv = ['payment_address,amount_paid,asset,network', ...rows].join('\r\n') + '\r\n'
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'payout-' + data.id + '.csv'
+    link.click()
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000)
+  }
+
   const showIntro = !hasOpenedReceipt
   const state = data ? receiptStates[data.status] : undefined
 
@@ -245,6 +262,11 @@ function App() {
                 <div className="receipt-panel-head">
                   <span className="receipt-glyph"><Users aria-hidden="true" /></span>
                   <h2 id="recipients">Recipients</h2>
+                  {data.status === 'Executed' && (
+                    <button type="button" className="download-payments" onClick={downloadPayments}>
+                      <ArrowDownToLine aria-hidden="true" />Download CSV
+                    </button>
+                  )}
                 </div>
                 <RecipientSplit rows={data.rows} total={data.total} />
                 <table className="receipt-table">

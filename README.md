@@ -4,6 +4,8 @@
 
 Small agencies often need a bookkeeper to pay contractors without giving them the company wallet. With Batch Handoff, an owner approves and escrows up to five exact Stellar payments. The bookkeeper releases them together with a delegated signature. They cannot change recipients, redirect funds or pay the same batch twice. If any transfer fails, the whole payout rolls back.
 
+[Open the paid testnet receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) · [Verify paid and failed transactions](https://batch-handoff.vercel.app/docs/#verify-payments) · [Run the full flow](#run-in-one-command)
+
 | 1 · Approve | 2 · Release | 3 · Verify |
 | --- | --- | --- |
 | [![Owner review](docs/screenshots/after-approve-1280.png)](docs/screenshots/after-approve-1280.png) | [![Bookkeeper review](docs/screenshots/after-send-1280.png)](docs/screenshots/after-send-1280.png) | [![Payment receipt](docs/screenshots/after-receipt-1280.png)](docs/screenshots/after-receipt-1280.png) |
@@ -36,7 +38,7 @@ The first run installs locked packages. Friendbot funds a local issuer, which cr
 | Circle Testnet USDC asset contract | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
 | Owner funded 9 USDC · batch `14790385164248516495` | [`2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567`](https://stellar.expert/explorer/testnet/tx/2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567) |
 | Bookkeeper paid the same batch | [`9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e`](https://stellar.expert/explorer/testnet/tx/9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e) |
-| Day 4 A · submitted duplicate failed with #1 · `4556176135519181225` | [`d6de9398cf7e9b5dcd0cd3bcaecd535ddf4d3c58d54a994fd53b5da18506ff25`](https://stellar.expert/explorer/testnet/tx/d6de9398cf7e9b5dcd0cd3bcaecd535ddf4d3c58d54a994fd53b5da18506ff25) |
+| Day 4 A · submitted duplicate failed with #1 · `12793108397430960894` | [`659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f`](https://stellar.expert/explorer/testnet/tx/659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f) |
 | Day 4 F · missing last trustline rolled back both earlier transfers · `10983552041127480048` | [`c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4`](https://stellar.expert/explorer/testnet/tx/c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4) |
 
 ## Why the contract enforces roles
@@ -54,6 +56,10 @@ OpenZeppelin 0.8.0's [CallContract rule](https://github.com/OpenZeppelin/stellar
 ## Read-only receipts
 
 After `npm ci`, run `npm run build:viewer` and `npm run preview:viewer`. Open [the 9 USDC example](http://127.0.0.1:4174/?batch=14790385164248516495). Enter another published batch ID or copy a receipt link. The [Vercel setup](docs/viewer.md) builds only `viewer-dist/`. There is no wallet connection, signing service or key requirement.
+
+On a paid receipt, choose **Download CSV** to match payments to a contractor list. It contains the payment address, exact seven-decimal amount, asset and network for each recipient. The filename contains the payout ID. Recipient names stay in the owner's input file.
+
+Use the [five-minute workflow test](docs/workflow-test.md) to see where a first-time owner or bookkeeper needs help.
 
 ## Verification and limitations
 
