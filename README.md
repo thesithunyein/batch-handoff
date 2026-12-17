@@ -2,14 +2,36 @@
 
 A Stellar Testnet project for small agencies that split payout approval and execution between an owner and a bookkeeper. The owner locks up to five exact USDC payments and a bookkeeper executes the batch once.
 
-## How to run the owner screen
+## How to run · judges
+
+From a clean clone with Node 22.12+ LTS or 24 LTS and npm, run one command.
+
+```sh
+npm run demo:fresh
+```
+
+The first run installs dependencies and opens http://127.0.0.1:4173 after setup. Allow a few minutes. No wallet, private keys from the author, Rust toolchain or Circle faucet are needed. The yellow banner identifies **DEMO**, a self-issued test asset with no monetary value. The [separate Circle Testnet USDC run](docs/evidence.md#day-6-browser-payouts) uses the original deployment.
+
+1. In **Owner**, confirm the three sample recipients are Ready and select **Approve and fund**. Wait for Pending and copy the batch ID.
+2. Switch to **Bookkeeper**. The latest ID opens automatically. You can also paste an ID or choose a recent batch. The screen reads recipients, amounts, total, status and expiry from `get_batch` on Testnet.
+3. Choose **Run batch**. Verify the payment receipt and open its transaction link. The three recipients receive 2, 3 and 4 DEMO.
+4. Choose **Run again** to see the real contract rejection in RPC simulation. No second transaction is sent. [Submitted negative tests](docs/evidence.md#day-4-edge-cases) are also available.
+5. Switch back to **Owner** to see Executed. Stop the local service with Ctrl+C.
+
+![Bookkeeper reviews an on-chain payout](docs/screenshots/bookkeeper.png)
+
+The command creates an isolated issuer, owner, bookkeeper and three recipients. Friendbot funds the issuer, which creates the other accounts, sets up trustlines with their signatures and issues 100 DEMO to the owner. The script deploys the asset contract and new instances using the pinned Testnet WASM hashes, then verifies the delegated rule. It reuses the ignored `.env.judge` and `.judge.local.json` on subsequent starts and replenishes the owner below 9 DEMO. Keep the keys private. Use only a trusted local machine. Never publish or tunnel a signing server.
+
+If setup is interrupted, rerun the same command. Friendbot, Horizon, Stellar RPC and the pinned WASMs must be available on Testnet. A Testnet reset may invalidate deployments and require republishing the WASMs. If execution confirmation is interrupted, open the same ID in the same browser and use **Refresh status**. The browser saves a transaction reference before submission. It checks transaction status and reloads the batch before allowing a retry. Names never enter the contract. Recent IDs and transaction references are local to the browser and deployment.
+
+## Original Circle USDC deployment
 
 Use Node 22.12+ LTS or 24 LTS and run `npm ci` once. The app uses the frozen Stellar Testnet deployment in [the generated bindings](bindings/batch/src/index.ts). It accepts only the owner recorded in [day2.json](day2.json).
 
 | Command | Signing and access |
 | --- | --- |
 | `npm run dev` | Opens wallet mode. Review the sample or upload a CSV without signing in. To sign, connect the registered owner in Varial (formerly Freighter) on Stellar Testnet. |
-| `npm run demo` | Opens **TESTNET DEMO MODE** on http://127.0.0.1:4173. Requires the matching local Testnet `OWNER_SECRET` in the ignored `.env`. Stop with Ctrl+C after the demo. |
+| `npm run demo` | Opens **TESTNET DEMO MODE** on http://127.0.0.1:4173. Requires the matching local Testnet `OWNER_SECRET` and `BOOKKEEPER_SECRET` in the ignored `.env`. Stop with Ctrl+C after the demo. |
 | `npm run build` | Type-checks and builds the wallet-only site in `dist/`. |
 
 ![Owner reviews three verified recipients](docs/screenshots/owner.png)
@@ -20,9 +42,9 @@ Choose the last valid date (default seven days ahead, local time). **Approve and
 
 ### Signing boundary
 
-The [demo signer](server/demo.ts) runs inside Vite preview on loopback. It accepts same-origin JSON, builds funding or cancellation itself for the fixed contract and Testnet passphrase, and signs locally. It never accepts arbitrary transaction XDR. Vite environment loading is disabled. The browser receives public data and transaction hashes. Keep this service private on a trusted machine, never tunnel it, and use dedicated Testnet keys only. The public repo contains no shared judge key. A fresh clone can inspect the UI and evidence, but cannot move the published owner's funds without its signer.
+The [demo signer](server/demo.ts) runs inside Vite preview on loopback. It accepts same-origin JSON, builds funding, cancellation or delegated execution itself for the fixed contract and Testnet passphrase, and signs locally. It never accepts arbitrary transaction XDR. Vite environment loading is disabled. The browser receives public data and transaction hashes. Keep this service private on a trusted machine, never tunnel it, and use dedicated Testnet keys only. The public repo contains no shared judge key. A fresh clone can inspect the UI and evidence, but cannot move the published owner's funds without its signer.
 
-Wallet mode uses the [official Varial SDK](https://github.com/stellar/freighter-developer-docs/blob/main/extension/installation.md) for the owner envelope. The SDK also exposes `signAuthEntry`. The bookkeeper's delegated smart-account path has only been tested with the local scripts. Wallet signing for that path remains unverified.
+Wallet mode uses the [official Varial SDK](https://github.com/stellar/freighter-developer-docs/blob/main/extension/installation.md) for the owner envelope. The SDK also exposes `signAuthEntry`. The bookkeeper path requests this signature for the delegated authorization and a second signature for the envelope. Both browser roles are verified with local demo signing. Live extension signing remains unverified.
 
 ## How to run the payout
 

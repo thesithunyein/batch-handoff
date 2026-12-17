@@ -4,6 +4,11 @@ import { demoSigner } from './server/demo.ts'
 
 export default defineConfig(({ mode }) => ({
   envDir: false,
+  define: {
+    'process.env.BATCH_PUBLIC': JSON.stringify(
+      mode === 'demo' ? process.env.BATCH_PUBLIC || 'null' : 'null',
+    ),
+  },
   plugins: [react(), ...(mode === 'demo' ? [demoSigner] : [])],
   build: { outDir: mode === 'demo' ? '.demo-dist' : 'dist' },
   server: { host: '127.0.0.1', cors: false },

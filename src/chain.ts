@@ -9,10 +9,25 @@ import { Client, networks } from '../bindings/batch/src/index.ts'
 import wallet from '../day2.json' with { type: 'json' }
 import pins from '../stellar-toolchain.json' with { type: 'json' }
 
-export const owner = wallet.owner
-export const contract = networks.testnet.contractId
+import deployment from '../day3.json' with { type: 'json' }
+export const fresh: {
+  owner: string
+  bookkeeper: string
+  issuer: string
+  recipients: string[]
+  account: string
+  batch: string
+  rule: number
+} | null = JSON.parse(process.env.BATCH_PUBLIC || 'null')
+export const owner = fresh?.owner ?? wallet.owner
+export const bookkeeper = fresh?.bookkeeper ?? wallet.bookkeeper
+export const contract = fresh?.batch ?? networks.testnet.contractId
+export const operator = fresh?.account ?? deployment.account
+export const rule = fresh?.rule ?? deployment.rule
+export const currency = fresh ? 'DEMO' : 'USDC'
 export const networkPassphrase = Networks.TESTNET
-const issuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
+const issuer =
+  fresh?.issuer ?? 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
 const options = {
   contractId: contract,
   networkPassphrase,
@@ -21,7 +36,7 @@ const options = {
   fee: 10000,
 }
 const client = new Client(options)
-const server = new rpc.Server(pins.rpc)
+export const server = new rpc.Server(pins.rpc)
 export type Payment = { address: string; amount: string }
 export type Action =
   | { type: 'cancel'; id: string }
@@ -58,7 +73,7 @@ async function line(address: string): Promise<Line | undefined> {
       if (res.ok) {
         const data: { balances: Line[] } = await res.json()
         return data.balances.find(
-          (b) => b.asset_code === 'USDC' && b.asset_issuer === issuer,
+          (b) => b.asset_code === currency && b.asset_issuer === issuer,
         )
       }
     } catch (e) {
@@ -96,15 +111,20 @@ export async function validate(rows: Payment[]): Promise<Report> {
           const l = await line(address)
           if (!l)
             return (
-              label + ' cannot receive USDC. Ask them to add a USDC trustline.'
+              label +
+              ' cannot receive ' +
+              currency +
+              '. Ask them to add a ' +
+              currency +
+              ' trustline.'
             )
           if (!l.is_authorized)
-            return label + ' has an unauthorized USDC trustline.'
+            return label + ' has an unauthorized ' + currency + ' trustline.'
           if (
             units(l.limit) - units(l.balance) - units(l.buying_liabilities) <
             amounts.get(address)!
           )
-            return label + ' needs a higher USDC trustline limit.'
+            return label + ' needs a higher ' + currency + ' trustline limit.'
           return ''
         } catch (e) {
           return label + ' · ' + (e as Error).message

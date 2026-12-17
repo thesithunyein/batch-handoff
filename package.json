@@ -6,6 +6,7 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "demo:fresh": "node scripts/fresh.mjs",
     "dev": "vite --open",
     "build": "tsc --noEmit && vite build",
     "demo": "vite build --mode demo && vite preview --mode demo --open",

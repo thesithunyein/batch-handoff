@@ -10,9 +10,11 @@ import {
 } from './chain'
 
 export const demo = import.meta.env.MODE === 'demo'
-async function local<T>(data: unknown): Promise<T> {
+export async function local<T>(data: unknown): Promise<T> {
+  if (import.meta.env.MODE !== 'demo') throw Error('Local signing is disabled.')
   const response = await fetch('/api/owner', {
     method: 'POST',
+    signal: AbortSignal.timeout(45000),
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
@@ -20,15 +22,15 @@ async function local<T>(data: unknown): Promise<T> {
   if (!response.ok) throw Error(result.error)
   return result.value
 }
-export async function connect() {
+export async function connect(expected = owner) {
   const wallet = await import('@stellar/varial-sdk')
   if (!(await wallet.isConnected()).isConnected)
     throw Error('Install or unlock Varial (Freighter) to connect.')
   const access = await wallet.requestAccess()
   if (access.error || !access.address)
     throw Error('Wallet access was declined.')
-  if (access.address !== owner)
-    throw Error('Switch to the registered owner account ' + owner + '.')
+  if (access.address !== expected)
+    throw Error('Switch to the registered account ' + expected + '.')
   if ((await wallet.getNetwork()).networkPassphrase !== networkPassphrase)
     throw Error('Switch your wallet to Stellar Testnet.')
 }

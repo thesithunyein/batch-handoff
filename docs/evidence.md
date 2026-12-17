@@ -1,5 +1,34 @@
 # Batch Handoff on Stellar Testnet
 
+## Day 6 browser payouts
+
+Both runs used the local signing service. The bookkeeper signed the delegated authorization and the transaction envelope. Only the batch ID was passed to `execute`. The application read the recipients, amounts, total, expiry and status from the deployed contract. The duplicate checks below are recording simulations. No duplicate was broadcast. For a submitted duplicate, see [Day 4 case a](#day-4-edge-cases).
+
+| Deployment | Batch ID | Owner funding | Bookkeeper execution | Repeat simulation |
+| --- | --- | --- | --- | --- |
+| Published Circle Testnet USDC | `3533667193469258293` | [6a8d6532](https://stellar.expert/explorer/testnet/tx/6a8d6532e48b116da58be16486eb76668ae60ad4e1963d7322eb83d23e829a07) | [7e41ae1a](https://stellar.expert/explorer/testnet/tx/7e41ae1aa8b6e618239f8583ebefdbfa083334c1dac493dcaa8b6bcbf2cd4c8c) | AlreadyExecuted #1 at 6289843 |
+| Clean checkout, self-issued DEMO | `4017853066057977040` | [06859296](https://stellar.expert/explorer/testnet/tx/0685929692fe6ef9f8d270c0063559232160afd5cd6c2bbfc22442461a175183) | [71411db4](https://stellar.expert/explorer/testnet/tx/71411db48965ea77ed0cc6d53653fcb09c3bc6e6a019a7bd2b56fcbae1885778) | AlreadyExecuted #1 at 6289871 |
+
+### Circle USDC and recovery
+
+The original Day 3 deployment remained unchanged. Testnet balances before and after were 30.90 → 30.87 for the owner and 2.04 → 2.05, 3.03 → 3.04, 4.03 → 4.04 for recipients. The browser was reloaded immediately after submission, before confirmation. The saved execution hash returned NOT_FOUND and then SUCCESS. The contract returned Executed. No replacement transaction was signed.
+
+[Review](screenshots/usdc-bookkeeper.png) · [Receipt](screenshots/usdc-receipt.png) · [Repeat](screenshots/usdc-repeat.png)
+
+### Independent judge setup
+
+The test began with a clean export containing neither installed dependencies nor private keys. `npm run demo:fresh` installed the locked dependencies, used Friendbot, and created the following independent instances from the pinned hashes.
+
+| Item | Address | Transaction |
+| --- | --- | --- |
+| DEMO asset contract | `CDEZ2EVPAPXDDWPTGPQC5JUJBPXOLQECEHRUEN3HFOGR2JCYL6TZAE44` | [Asset](https://stellar.expert/explorer/testnet/tx/50574ec22cb5c7d94623914bdf641a3d0c520933d84ccd46959c86aa12b681f6) |
+| OZ smart account | `CDUVIKIAIV77QXITPKBTM5CUDX7Y4YI3NT2OPWX4GKRERI4H3IZY6NIL` | [Account](https://stellar.expert/explorer/testnet/tx/80e510ebdeaa1ccf4cdf34ecdc70c76d6ef723f6b55c41127ffc9045a5943959) |
+| Batch contract | `CBKEMMVB63CDSOKD3ERTYNNGMI7BONEBURCRQTJ2BWDZCT2ZEXEN5WZU` | [Batch](https://stellar.expert/explorer/testnet/tx/5d8e579c2652ac2ffba1a657186b6ce81e8f4e03e96fd5b1616319af35d0bee1) |
+
+The issuer [created accounts, established trustlines and issued 100 DEMO](https://stellar.expert/explorer/testnet/tx/682613f45891fe805588fb1a1265ffb550341ae3ddb3493c7d354a98cf5e33ac). The owner [installed rule 1](https://stellar.expert/explorer/testnet/tx/489c54ace3c5520fd9f1821a80424d322dddf33594afca578cb8e4d2ec1d7fd2) for the bookkeeper scoped to the new batch address. The sample paid 2, 3 and 4 DEMO. A new browser successfully loaded the ID manually and from recent history. Each independent setup has its own addresses and batch IDs.
+
+[Owner](screenshots/judge-owner.png) · [Bookkeeper](screenshots/bookkeeper.png) · [Receipt](screenshots/receipt.png) · [Repeat](screenshots/repeat.png)
+
 ## Day 5 owner screen
 
 The owner approved and cancelled two batches in a desktop browser using the local demo signer and the existing Day 3 contract. Each CSV used the three sample addresses with 0.01 USDC each. Neither batch was executed. Both refunds returned 0.03 USDC. Recipient names were excluded from requests to the signer.

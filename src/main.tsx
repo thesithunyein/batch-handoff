@@ -23,6 +23,9 @@ import './style.css'
 import { check, connect, demo, confirmTx, read, submit } from './api'
 import {
   contract,
+  currency,
+  bookkeeper,
+  fresh,
   exact,
   owner,
   units,
@@ -31,6 +34,7 @@ import {
   type Report,
 } from './chain'
 
+import { Bookkeeper, remember } from './Bookkeeper'
 type Row = Payment & { name: string }
 type Receipt = { id: string; hash: string; cancelHash?: string; status: string }
 const storage = 'batch-handoff:' + contract + (demo ? ':demo' : ':wallet')
@@ -104,6 +108,7 @@ function Link({ hash }: { hash: string }) {
   )
 }
 function App() {
+  const [keeper, setKeeper] = useState(false)
   const file = useRef<HTMLInputElement>(null)
   const [rows, setRows] = useState<Row[]>([])
   const [source, setSource] = useState('Sample CSV')
@@ -125,7 +130,7 @@ function App() {
     (!report.balance
       ? 'Owner balance unavailable. Retry validation.'
       : total > balance
-        ? 'The owner has insufficient USDC.'
+        ? 'The owner has insufficient ' + currency + '.'
         : !(expiryTime > Date.now() / 1000)
           ? 'Choose a future expiry.'
           : '')
@@ -200,6 +205,7 @@ function App() {
       })),
       'On-chain batch',
     )
+    remember(current.id)
     save({ ...current, status: b.status })
   }
   useEffect(() => {
@@ -249,7 +255,7 @@ function App() {
     })
   const wallet = () =>
     task('Connecting', async () => {
-      await connect()
+      await connect(keeper ? bookkeeper : owner)
       setConnected(true)
     })
   const refunded = receipt?.status === 'Cancelled'
@@ -265,7 +271,26 @@ function App() {
             </svg>
             Batch Handoff
           </div>
-          <span className="role">Owner</span>
+          <nav className="roles" aria-label="Role">
+            {['Owner', 'Bookkeeper'].map((label, i) => (
+              <button
+                key={label}
+                disabled={!!busy}
+                aria-pressed={keeper === !!i}
+                onClick={() => {
+                  if (keeper === !!i) return
+                  setKeeper(!!i)
+                  setConnected(demo)
+                  setError('')
+                  if (!i && receipt)
+                    void task('Refreshing', () => sync(receipt))
+                  else if (!i) refresh((v) => v + 1)
+                }}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
           <div className="spacer" />
           <span className={'mode ' + (demo ? 'demo' : '')}>
             <i />
@@ -274,7 +299,7 @@ function App() {
           {connected ? (
             <div className="wallet">
               <Wallet />
-              <CopyText value={owner} />
+              <CopyText value={keeper ? bookkeeper : owner} />
             </div>
           ) : (
             <button className="secondary" disabled={!!busy} onClick={wallet}>
@@ -284,312 +309,335 @@ function App() {
           )}
         </div>
       </header>
-      <main className="wrap">
-        <div className="intro">
-          <div>
-            <h1>{receipt ? 'Batch details' : 'New payout batch'}</h1>
-            <p>
-              {receipt
-                ? 'Review your funded batch and track its status.'
-                : 'Review recipients and fund a batch for your bookkeeper to execute.'}
-            </p>
-          </div>
-          {!receipt && (
-            <a download href="/sample.csv">
-              <Download />
-              Download CSV template
-            </a>
-          )}
+      {fresh && (
+        <div className="assetBanner">
+          Judge sandbox · DEMO is a self-issued test asset with no monetary
+          value.
         </div>
-        <div className="grid">
-          <section>
-            <div className="card list">
-              <div className="head">
-                <h2>Recipients</h2>
-                <small>{rows.length} / 5</small>
-                <div className="spacer" />
-                {!receipt && (
-                  <>
-                    <button className="text" disabled={locked} onClick={sample}>
-                      Use sample
-                    </button>
-                    <input
-                      ref={file}
-                      type="file"
-                      accept=".csv,text/csv"
-                      hidden
-                      onChange={async (e) => {
-                        const f = e.target.files?.[0]
-                        e.target.value = ''
-                        if (!f) return
-                        try {
-                          if (f.size > 65536)
-                            throw Error('Choose a CSV under 64 KB.')
-                          replace(parse(await f.text()), f.name)
-                        } catch (err) {
-                          replace([], '')
-                          setError((err as Error).message)
-                        }
-                      }}
-                    />
-                    <button
-                      className="secondary"
-                      disabled={locked}
-                      onClick={() => file.current?.click()}
-                    >
-                      <Upload />
-                      Upload CSV
-                    </button>
-                  </>
-                )}
-              </div>
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Name</th>
-                      <th>Address</th>
-                      <th>Amount (USDC)</th>
-                      <th>Status</th>
-                      {!receipt && <th />}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((r, i) => {
-                      const issue = report?.errors[i]
-                      return (
-                        <tr key={i} className={issue ? 'bad' : ''}>
-                          <td>
-                            <div className="person">
-                              <span className={'avatar a' + i}>
-                                {r.name
-                                  .split(/\s+/)
-                                  .slice(0, 2)
-                                  .map((w) => w[0])
-                                  .join('')
-                                  .toUpperCase()}
-                              </span>
-                              <b title={r.name}>{r.name}</b>
-                            </div>
-                          </td>
-                          <td>
-                            <CopyText value={r.address} />
-                          </td>
-                          <td title={exact(units(r.amount)) + ' USDC'}>
-                            {units(r.amount) ? money(units(r.amount)) : '—'}
-                          </td>
-                          <td>
-                            <span
-                              className={
-                                'pill ' +
-                                (issue ? 'danger' : !report ? 'checking' : '')
-                              }
-                            >
-                              {issue ? (
-                                <CircleAlert />
-                              ) : report ? (
-                                <CheckCircle2 />
-                              ) : (
-                                <LoaderCircle className="spin" />
-                              )}
-                              {issue
-                                ? 'Blocked'
-                                : report
-                                  ? 'Ready'
-                                  : 'Checking'}
-                            </span>
-                          </td>
-                          {!receipt && (
+      )}
+      {keeper ? (
+        <Bookkeeper
+          connected={connected}
+          walletError={error}
+          CopyText={CopyText}
+          money={money}
+        />
+      ) : (
+        <main className="wrap">
+          <div className="intro">
+            <div>
+              <h1>{receipt ? 'Batch details' : 'New payout batch'}</h1>
+              <p>
+                {receipt
+                  ? 'Review your funded batch and track its status.'
+                  : 'Review recipients and fund a batch for your bookkeeper to execute.'}
+              </p>
+            </div>
+            {!receipt && (
+              <a download href="/sample.csv">
+                <Download />
+                Download CSV template
+              </a>
+            )}
+          </div>
+          <div className="grid">
+            <section>
+              <div className="card list">
+                <div className="head">
+                  <h2>Recipients</h2>
+                  <small>{rows.length} / 5</small>
+                  <div className="spacer" />
+                  {!receipt && (
+                    <>
+                      <button
+                        className="text"
+                        disabled={locked}
+                        onClick={sample}
+                      >
+                        Use sample
+                      </button>
+                      <input
+                        ref={file}
+                        type="file"
+                        accept=".csv,text/csv"
+                        hidden
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0]
+                          e.target.value = ''
+                          if (!f) return
+                          try {
+                            if (f.size > 65536)
+                              throw Error('Choose a CSV under 64 KB.')
+                            replace(parse(await f.text()), f.name)
+                          } catch (err) {
+                            replace([], '')
+                            setError((err as Error).message)
+                          }
+                        }}
+                      />
+                      <button
+                        className="secondary"
+                        disabled={locked}
+                        onClick={() => file.current?.click()}
+                      >
+                        <Upload />
+                        Upload CSV
+                      </button>
+                    </>
+                  )}
+                </div>
+                <div className="scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Name</th>
+                        <th>Address</th>
+                        <th>Amount ({currency})</th>
+                        <th>Status</th>
+                        {!receipt && <th />}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {rows.map((r, i) => {
+                        const issue = report?.errors[i]
+                        return (
+                          <tr key={i} className={issue ? 'bad' : ''}>
                             <td>
-                              <button
-                                className="icon"
-                                disabled={locked}
-                                aria-label={'Remove ' + r.name}
-                                onClick={() =>
-                                  replace(
-                                    rows.filter((_, j) => j !== i),
-                                    'Edited CSV',
-                                  )
+                              <div className="person">
+                                <span className={'avatar a' + i}>
+                                  {r.name
+                                    .split(/\s+/)
+                                    .slice(0, 2)
+                                    .map((w) => w[0])
+                                    .join('')
+                                    .toUpperCase()}
+                                </span>
+                                <b title={r.name}>{r.name}</b>
+                              </div>
+                            </td>
+                            <td>
+                              <CopyText value={r.address} />
+                            </td>
+                            <td title={exact(units(r.amount)) + ' ' + currency}>
+                              {units(r.amount) ? money(units(r.amount)) : '—'}
+                            </td>
+                            <td>
+                              <span
+                                className={
+                                  'pill ' +
+                                  (issue ? 'danger' : !report ? 'checking' : '')
                                 }
                               >
-                                <Trash2 />
-                              </button>
+                                {issue ? (
+                                  <CircleAlert />
+                                ) : report ? (
+                                  <CheckCircle2 />
+                                ) : (
+                                  <LoaderCircle className="spin" />
+                                )}
+                                {issue
+                                  ? 'Blocked'
+                                  : report
+                                    ? 'Ready'
+                                    : 'Checking'}
+                              </span>
                             </td>
-                          )}
-                        </tr>
-                      )
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <div className="foot">
-                <FileSpreadsheet />
-                <span>{source || 'Upload a CSV to continue'}</span>
-                <div className="spacer" />
-                {report && !invalid && (
-                  <span className="success">
-                    <Check />
-                    All recipients verified
-                  </span>
+                            {!receipt && (
+                              <td>
+                                <button
+                                  className="icon"
+                                  disabled={locked}
+                                  aria-label={'Remove ' + r.name}
+                                  onClick={() =>
+                                    replace(
+                                      rows.filter((_, j) => j !== i),
+                                      'Edited CSV',
+                                    )
+                                  }
+                                >
+                                  <Trash2 />
+                                </button>
+                              </td>
+                            )}
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+                <div className="foot">
+                  <FileSpreadsheet />
+                  <span>{source || 'Upload a CSV to continue'}</span>
+                  <div className="spacer" />
+                  {report && !invalid && (
+                    <span className="success">
+                      <Check />
+                      All recipients verified
+                    </span>
+                  )}
+                  {!!rows.length && (
+                    <button
+                      aria-label="Retry validation"
+                      className="icon"
+                      disabled={!!busy}
+                      onClick={() => {
+                        setError('')
+                        setReport(undefined)
+                        refresh(version + 1)
+                      }}
+                    >
+                      <RefreshCw />
+                    </button>
+                  )}
+                </div>
+                {report?.errors.map(
+                  (e, i) =>
+                    e && (
+                      <div key={i} className="notice" role="alert">
+                        {e}
+                      </div>
+                    ),
                 )}
-                {!!rows.length && (
+              </div>
+              <div className="info">
+                <ShieldCheck />
+                <div>
+                  <h3>Protected by escrow</h3>
+                  <p>
+                    Your bookkeeper can only release the exact payouts you
+                    approve. You can cancel for a full refund until the batch is
+                    executed.
+                  </p>
+                </div>
+                <img src="/escrow.svg" alt="" />
+              </div>
+            </section>
+            <aside className="card">
+              <div className="summary">
+                <h2>Batch summary</h2>
+                {receipt && (
+                  <span className="pill checking">{receipt.status}</span>
+                )}
+              </div>
+              <div className="amountLabel">
+                {refunded ? 'Refunded to owner' : 'Total payout'}
+              </div>
+              <div className="amount" title={exact(total) + ' ' + currency}>
+                {money(total)} <span>{currency}</span>
+              </div>
+              {rows.some((r) => units(r.amount) % 100000n !== 0n) && (
+                <p className="hint">
+                  Rounded for display. Exact total {exact(total)} {currency}.
+                </p>
+              )}
+              <div className="pair">
+                <span>Owner balance</span>
+                <b title={report?.balance || ''}>
+                  {report?.balance ? money(balance) + ' ' + currency : '—'}
+                </b>
+              </div>
+              <hr />
+              {!receipt ? (
+                <>
+                  <label htmlFor="expiry">Batch expiry</label>
+                  <div className="picker">
+                    <CalendarDays />
+                    <input
+                      id="expiry"
+                      type="date"
+                      min={date()}
+                      value={expiry}
+                      disabled={locked}
+                      onChange={(e) => setExpiry(e.target.value)}
+                    />
+                  </div>
+                  <p className="hint">Expires at 11:59 PM local time.</p>
+                </>
+              ) : (
+                <div className="receipt">
+                  <div>
+                    Batch ID <CopyText full value={receipt.id} />
+                  </div>
+                  <div>
+                    Funding <Link hash={receipt.hash} />
+                  </div>
+                  {receipt.cancelHash && (
+                    <div>
+                      Refund <Link hash={receipt.cancelHash} />
+                    </div>
+                  )}
+                  <div>
+                    Expiry <b>{expiry}</b>
+                  </div>
                   <button
-                    aria-label="Retry validation"
-                    className="icon"
+                    className="text"
                     disabled={!!busy}
-                    onClick={() => {
-                      setError('')
-                      setReport(undefined)
-                      refresh(version + 1)
-                    }}
+                    onClick={() => task('Refreshing', () => sync(receipt))}
                   >
                     <RefreshCw />
+                    Refresh status
                   </button>
-                )}
-              </div>
-              {report?.errors.map(
-                (e, i) =>
-                  e && (
-                    <div key={i} className="notice" role="alert">
-                      {e}
-                    </div>
-                  ),
+                </div>
               )}
-            </div>
-            <div className="info">
-              <ShieldCheck />
-              <div>
-                <h3>Protected by escrow</h3>
-                <p>
-                  Your bookkeeper can only release the exact payouts you
-                  approve. You can cancel for a full refund until the batch is
-                  executed.
-                </p>
-              </div>
-              <img src="/escrow.svg" alt="" />
-            </div>
-          </section>
-          <aside className="card">
-            <div className="summary">
-              <h2>Batch summary</h2>
-              {receipt && (
-                <span className="pill checking">{receipt.status}</span>
+              {(error || problem) && (
+                <div role="alert" className="notice">
+                  {error || problem}
+                </div>
               )}
-            </div>
-            <div className="amountLabel">
-              {refunded ? 'Refunded to owner' : 'Total payout'}
-            </div>
-            <div className="amount" title={exact(total) + ' USDC'}>
-              {money(total)} <span>USDC</span>
-            </div>
-            {rows.some((r) => units(r.amount) % 100000n !== 0n) && (
-              <p className="hint">
-                Rounded for display. Exact total {exact(total)} USDC.
-              </p>
-            )}
-            <div className="pair">
-              <span>Owner balance</span>
-              <b title={report?.balance || ''}>
-                {report?.balance ? money(balance) + ' USDC' : '—'}
-              </b>
-            </div>
-            <hr />
-            {!receipt ? (
-              <>
-                <label htmlFor="expiry">Batch expiry</label>
-                <div className="picker">
-                  <CalendarDays />
-                  <input
-                    id="expiry"
-                    type="date"
-                    min={date()}
-                    value={expiry}
-                    disabled={locked}
-                    onChange={(e) => setExpiry(e.target.value)}
-                  />
-                </div>
-                <p className="hint">Expires at 11:59 PM local time.</p>
-              </>
-            ) : (
-              <div className="receipt">
-                <div>
-                  Batch ID <CopyText full value={receipt.id} />
-                </div>
-                <div>
-                  Funding <Link hash={receipt.hash} />
-                </div>
-                {receipt.cancelHash && (
-                  <div>
-                    Refund <Link hash={receipt.cancelHash} />
-                  </div>
-                )}
-                <div>
-                  Expiry <b>{expiry}</b>
-                </div>
-                <button
-                  className="text"
-                  disabled={!!busy}
-                  onClick={() => task('Refreshing', () => sync(receipt))}
-                >
-                  <RefreshCw />
-                  Refresh status
+              {busy ? (
+                <button disabled className="primary">
+                  <LoaderCircle className="spin" />
+                  {busy}…
                 </button>
-              </div>
-            )}
-            {(error || problem) && (
-              <div role="alert" className="notice">
-                {error || problem}
-              </div>
-            )}
-            {busy ? (
-              <button disabled className="primary">
-                <LoaderCircle className="spin" />
-                {busy}…
-              </button>
-            ) : !receipt ? (
-              <button
-                className="primary"
-                disabled={
-                  !connected || !report || !rows.length || invalid || !!problem
-                }
-                onClick={fund}
-              >
-                <LockKeyhole />
-                Approve and fund
-              </button>
-            ) : ['Pending', 'Expired'].includes(receipt.status) ? (
-              <button
-                className="primary cancel"
-                disabled={!connected}
-                onClick={cancel}
-              >
-                Cancel batch
-              </button>
-            ) : (
-              (refunded || receipt.status === 'Executed') && (
+              ) : !receipt ? (
                 <button
                   className="primary"
-                  onClick={() => {
-                    localStorage.removeItem(storage)
-                    setReceipt(undefined)
-                    setExpiry(date(7))
-                    void sample()
-                  }}
+                  disabled={
+                    !connected ||
+                    !report ||
+                    !rows.length ||
+                    invalid ||
+                    !!problem
+                  }
+                  onClick={fund}
                 >
-                  New batch
+                  <LockKeyhole />
+                  Approve and fund
                 </button>
-              )
-            )}
-            <div className="note">
-              {!connected
-                ? 'Connect the owner wallet to sign.'
-                : demo
-                  ? 'Testnet funds only. No real money.'
-                  : 'You’ll sign in your wallet.'}
-            </div>
-          </aside>
-        </div>
-      </main>
+              ) : ['Pending', 'Expired'].includes(receipt.status) ? (
+                <button
+                  className="primary cancel"
+                  disabled={!connected}
+                  onClick={cancel}
+                >
+                  Cancel batch
+                </button>
+              ) : (
+                (refunded || receipt.status === 'Executed') && (
+                  <button
+                    className="primary"
+                    onClick={() => {
+                      localStorage.removeItem(storage)
+                      setReceipt(undefined)
+                      setExpiry(date(7))
+                      void sample()
+                    }}
+                  >
+                    New batch
+                  </button>
+                )
+              )}
+              <div className="note">
+                {!connected
+                  ? 'Connect the owner wallet to sign.'
+                  : demo
+                    ? 'Testnet funds only. No real money.'
+                    : 'You’ll sign in your wallet.'}
+              </div>
+            </aside>
+          </div>
+        </main>
+      )}
     </>
   )
 }
