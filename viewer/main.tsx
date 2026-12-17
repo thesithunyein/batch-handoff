@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDownToLine, ArrowRight, ArrowUpRight, CheckCircle2, Clock3, Link2,
+  ArrowDownToLine, ArrowUpRight, CheckCircle2, Clock3, Link2,
   ReceiptText, Search, ShieldCheck, Users,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
-import stellarLogo from '../public/stellar-logo.png?no-inline'
 import '../src/style.css'
 import './viewer.css'
 import {
@@ -168,7 +167,7 @@ function App() {
           {showIntro ? (
             <div className="landing-copy">
               <h1 id="lookup-title">Check a payment</h1>
-              <p className="landing-description">See who was paid and how much. Use the receipt link or payout ID from your sender.</p>
+              <p className="landing-description">See who was paid and how much.</p>
             </div>
           ) : (
             <div className="receipt-title">
@@ -180,7 +179,6 @@ function App() {
             </div>
           )}
           <form className="receipt-search" onSubmit={(e) => { e.preventDefault(); void load(id, true) }}>
-            {showIntro && <h2>Find a receipt</h2>}
             <label htmlFor="id">Receipt link or payout ID</label>
             <div className="receipt-search-controls">
               <input
@@ -208,17 +206,6 @@ function App() {
           </form>
           {showIntro && <ReceiptIllustration />}
         </section>
-        {showIntro && (
-          <div className="landing-source">
-            <div className="landing-network">
-              <UsdcBadge />
-              <span>on</span>
-              <img className="stellar-logo" src={stellarLogo} width={96} height={24} alt="Stellar" />
-            </div>
-            <a className="landing-guide" href="/help/#how-it-works">How receipts work <ArrowRight aria-hidden="true" /></a>
-          </div>
-        )}
-
         {loading && <p className="receipt-status" role="status">Looking up your receipt…</p>}
         {error && (
           <div className="notice">

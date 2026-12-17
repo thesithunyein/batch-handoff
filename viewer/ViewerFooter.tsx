@@ -1,13 +1,11 @@
+import stellarLogo from '../public/stellar-logo.png?no-inline'
+
 export function ViewerFooter() {
   return (
     <footer className="viewer-footer">
       <div className="wrap viewer-footer-inner">
         <span>Batch Handoff</span>
-        <nav aria-label="Resources">
-          <a href="/">Receipts</a>
-          <a href="/help/">Help</a>
-          <a href="/docs/">Docs</a>
-        </nav>
+        <img className="stellar-logo" src={stellarLogo} width={72} height={18} alt="Stellar" />
       </div>
     </footer>
   )
