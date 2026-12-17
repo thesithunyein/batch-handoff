@@ -28,12 +28,7 @@
 .receipt-nav a:hover, .receipt-nav a[aria-current="page"] { background: var(--accent-wash); color: var(--accent-hover); }
 .receipt-main { width: 100%; flex: 1; padding-block: 32px 48px; }
 .receipt-lookup { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); align-items: end; gap: 24px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--line); }
-.receipt-title { display: flex; align-items: flex-start; gap: 12px; }
 .receipt-title h1 { color: var(--ink); }
-.receipt-title p { color: var(--muted); margin-top: 4px; }
-.receipt-glyph { display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-wash); color: var(--icon-ink); }
-.receipt-title > .receipt-glyph { width: 40px; height: 40px; }
-.receipt-title > .receipt-glyph svg { width: 20px; height: 20px; }
 .receipt-search label { display: block; margin-bottom: 6px; color: var(--ink); font-size: 13px; }
 .receipt-search-controls { display: flex; align-items: stretch; gap: 8px; }
 .receipt-search-controls input { flex: 1; width: 100%; min-width: 0; padding-inline: 12px; color: var(--ink); }
@@ -56,9 +51,8 @@
 .payout-total dd { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
 .payout-money { color: white; font-size: clamp(32px, 5vw, 56px); line-height: 1.08; letter-spacing: -.06em; overflow-wrap: anywhere; }
 .receipt-columns { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: 20px; align-items: start; }
-.receipt-sidebar { display: grid; gap: 16px; min-width: 0; }
 .receipt-panel { overflow: hidden; }
-.receipt-panel-head { padding: 14px 16px; display: flex; gap: 8px; align-items: center; }
+.receipt-panel-head { min-height: 64px; padding: 12px 16px; display: flex; gap: 8px; align-items: center; }
 .download-payments { min-height: 40px; margin-inline-start: auto; padding-inline: 8px; color: var(--icon-ink); font-size: 13px; font-weight: 500; border-radius: var(--control-radius); }
 .download-payments:hover { background: var(--wash); }
 .receipt-table th, .receipt-table td { padding-inline: 16px; }
@@ -70,12 +64,11 @@
 .recipient-amount span { color: var(--muted); font-size: 11px; font-weight: 500; }
 .transaction-list { list-style: none; margin: 0; padding: 0; }
 .tx { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 60px; padding: 12px 16px; border-top: 1px solid var(--line); }
-.transaction-name { display: inline-flex; align-items: center; gap: 8px; }
-.transaction-name svg { box-sizing: content-box; padding: 6px; border-radius: 50%; background: var(--wash); color: var(--icon-ink); }
 .transaction-name small { display: block; color: #9d2222; }
 .receipt-message { padding: 12px 16px; color: var(--muted); }
 .receipt-provenance { display: grid; grid-template-columns: max-content 1fr; align-items: start; gap: 6px 16px; padding: 0 4px; font-size: 12px; color: var(--muted); }
-.receipt-sidebar > .compare-payments { margin-top: 0; }
+.receipt-activity > .compare-payments { margin: 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; }
+.receipt-activity > .compare-payments > summary svg { display: none; }
 .receipt-provenance > div { display: flex; align-items: center; gap: 6px; padding-block: 4px; }
 .receipt-provenance .details { min-width: 0; margin: 0; }
 .receipt-provenance .details[open] { grid-column: 1 / -1; }
@@ -280,14 +273,13 @@
   .receipt-landing .landing-copy,
   .receipt-landing .receipt-search,
   .payout-overview,
-  .receipt-columns > .receipt-panel,
-  .receipt-sidebar {
+  .receipt-columns > .receipt-panel {
     animation: receipt-enter 180ms cubic-bezier(.2, .65, .3, 1) both;
   }
 
   .receipt-landing .receipt-search,
   .receipt-columns > .receipt-panel:first-child { animation-delay: 45ms; }
-  .receipt-sidebar { animation-delay: 75ms; }
+  .receipt-columns > .receipt-activity { animation-delay: 75ms; }
 
   .lookup-spinner { animation: lookup-progress 750ms linear infinite; }
   .receipt-search-controls .primary,

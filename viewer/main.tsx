@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDownToLine, ArrowUpRight, CheckCircle2, Clock3, Link2,
-  ReceiptText, Search, ShieldCheck, Users,
+  ArrowDownToLine, CheckCircle2, Link2, Search,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '../src/style.css'
@@ -171,11 +170,7 @@ function App() {
             </div>
           ) : (
             <div className="receipt-title">
-              <span className="receipt-glyph"><ReceiptText aria-hidden="true" /></span>
-              <div>
-                <h1 id="lookup-title">Receipts</h1>
-                <p>Look up another payout at any time.</p>
-              </div>
+              <h1 id="lookup-title">Receipts</h1>
             </div>
           )}
           <form className="receipt-search" onSubmit={(e) => { e.preventDefault(); void load(id, true) }}>
@@ -242,11 +237,11 @@ function App() {
                   </dd>
                 </div>
                 <div>
-                  <dt><Users aria-hidden="true" />Recipients</dt>
+                  <dt>Recipients</dt>
                   <dd>{data.rows.length}</dd>
                 </div>
                 <div>
-                  <dt><Clock3 aria-hidden="true" />{data.status === 'Pending' ? 'Send by' : 'Deadline'}</dt>
+                  <dt>{data.status === 'Pending' ? 'Send by' : 'Deadline'}</dt>
                   <dd>{new Date(data.expiry).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
                 </div>
               </dl>
@@ -259,7 +254,6 @@ function App() {
             <div className="receipt-columns">
               <section className="card receipt-panel" aria-labelledby="recipients">
                 <div className="receipt-panel-head">
-                  <span className="receipt-glyph"><Users aria-hidden="true" /></span>
                   <h2 id="recipients">Recipients</h2>
                   {data.status === 'Executed' && (
                     <button type="button" className="download-payments" onClick={downloadPayments}>
@@ -285,41 +279,38 @@ function App() {
                 </table>
               </section>
 
-              <div className="receipt-sidebar">
-                <section className="card receipt-panel" aria-labelledby="transactions">
-                  <div className="receipt-panel-head">
-                    <span className="receipt-glyph"><ReceiptText aria-hidden="true" /></span>
-                    <h2 id="transactions">Payment activity</h2>
-                  </div>
-                  {!links ? <p className="receipt-message" role="status">Finding transactions…</p> : (
-                    <>
-                      {links.links.length > 0 && (
-                        <ul className="transaction-list">
-                          {links.links.map((tx) => (
-                            <li className="tx" key={tx.hash}>
-                              <span className="transaction-name">
-                                {tx.label === 'Funding' ? <ArrowDownToLine aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
-                                <span>{tx.label === 'Execution' ? 'Payment' : tx.label === 'Funding' ? 'Funds set aside' : tx.label}{!tx.success && <small>Failed</small>}</span>
-                              </span>
-                              <TxLink hash={tx.hash} label={'Open ' + tx.label.toLowerCase() + ' transaction'} />
-                            </li>
-                          ))}
-                        </ul>
-                      )}
-                      {(links.partial || !links.links.length) && (
-                        <p className="receipt-message">Some transaction links are unavailable.</p>
-                      )}
-                    </>
-                  )}
-                </section>
+              <section className="card receipt-panel receipt-activity" aria-labelledby="transactions">
+                <div className="receipt-panel-head">
+                  <h2 id="transactions">Payment activity</h2>
+                </div>
+                {!links ? <p className="receipt-message" role="status">Finding transactions…</p> : (
+                  <>
+                    {links.links.length > 0 && (
+                      <ul className="transaction-list">
+                        {links.links.map((tx) => (
+                          <li className="tx" key={tx.hash}>
+                            <span className="transaction-name">
+                              {tx.label === 'Execution' ? 'Payment' : tx.label === 'Funding' ? 'Funds set aside' : tx.label}
+                              {!tx.success && <small>Failed</small>}
+                            </span>
+                            <TxLink hash={tx.hash} label={'Open ' + tx.label.toLowerCase() + ' transaction'} />
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {(links.partial || !links.links.length) && (
+                      <p className="receipt-message">Some transaction links are unavailable.</p>
+                    )}
+                  </>
+                )}
                 {data.status === 'Executed' && (
                   <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
                 )}
-              </div>
+              </section>
             </div>
 
             <footer className="receipt-provenance">
-              <div><ShieldCheck aria-hidden="true" />Verified on Stellar’s test network</div>
+              <div>Verified on Stellar’s test network</div>
               <Details lines={[
                 'Payout ID: ' + data.id, 'Contract: ' + contract, 'Ledger: ' + data.ledger,
                 ...data.rows.map(([address]) => address), ...(links?.links.map((tx) => tx.hash) ?? []),
