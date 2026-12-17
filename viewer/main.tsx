@@ -163,7 +163,7 @@ function App() {
     <div className="receipt-app">
       <ViewerHeader page="receipts" />
 
-      <main className={'wrap receipt-main' + (showIntro ? ' receipt-main-landing' : '')}>
+      <main id="main-content" className={'wrap receipt-main' + (showIntro ? ' receipt-main-landing' : '')} tabIndex={-1}>
         <section className={'receipt-lookup' + (showIntro ? ' receipt-landing' : '')} aria-labelledby="lookup-title">
           {showIntro ? (
             <div className="landing-copy">

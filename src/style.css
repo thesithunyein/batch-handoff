@@ -157,6 +157,8 @@ input::placeholder { color: #5d6980; }
 }
 .workspace .intro a:hover, .workspace .head .secondary:hover:enabled { background: var(--accent-wash); }
 .workspace .head .text { min-height: 40px; padding: 6px 4px; }
+.workspace-help { min-width: 40px; min-height: 40px; justify-content: center; padding-inline: 8px; color: var(--muted); border-radius: var(--control-radius); }
+.workspace-help:hover { background: var(--accent-wash); color: var(--accent-hover); }
 .workspace .list-actions { display: flex; align-items: center; gap: 12px; }
 .workspace .head small { border-radius: 99px; padding: 3px 8px; background: var(--wash); }
 .workspace .foot { min-height: 56px; }
@@ -167,6 +169,7 @@ input::placeholder { color: #5d6980; }
 .workspace .compare-payments .secondary { min-height: 40px; }
 @media (max-width: 460px) {
   .workspace .bar { column-gap: 8px; }
+  .workspace-help span { display: none; }
   .workspace .head { gap: 6px; }
   .workspace .head .secondary { padding-inline: 7px; }
   .workspace .list-actions { width: 100%; justify-content: flex-end; }

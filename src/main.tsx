@@ -6,6 +6,7 @@ import {
   Check,
   CheckCircle2,
   CircleAlert,
+  CircleHelp,
   ClipboardCheck,
   Send,
   Users,
@@ -232,6 +233,9 @@ function App() {
             ))}
           </nav>
           <div className="spacer" />
+          <a className="workspace-help" href="https://batch-handoff.vercel.app/help/#payout-team" target="_blank" rel="noreferrer" aria-label="Payout help (opens in a new tab)">
+            <CircleHelp aria-hidden="true" /><span>Help</span>
+          </a>
           <TestMode />
           {connected ? (
             <div className="wallet">

@@ -6,6 +6,8 @@ Small agencies often need a bookkeeper to pay contractors without giving them th
 
 [Open the paid testnet receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) · [Verify paid and failed transactions](https://batch-handoff.vercel.app/docs/#verify-payments) · [Run the full flow](#run-in-one-command)
 
+[Receipt Help](https://batch-handoff.vercel.app/help/) · [Developer Docs](https://batch-handoff.vercel.app/docs/)
+
 [Receipt home on desktop](docs/screenshots/after-home-1280.png) · [Receipt home on mobile](docs/screenshots/after-home-375.png)
 
 | 1 · Approve | 2 · Release | 3 · Verify |
