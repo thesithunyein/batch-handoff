@@ -1,10 +1,13 @@
-.roles { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 24px; background: var(--wash); }
-.roles button { color: var(--muted); min-height: 32px; padding: 4px 12px; font-weight: 500; border-radius: 20px; }
-.roles [aria-pressed=true] { color: var(--accent); background: #fff; box-shadow: 0 1px 3px #27213f15; }
+.roles { display: inline-flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--wash); }
+.roles button { color: var(--muted); min-height: 36px; padding: 4px 12px; font-weight: 500; border-radius: 8px; }
+.roles button:hover:enabled { background: var(--accent-wash); }
+.roles [aria-pressed=true] { color: var(--accent-hover); background: var(--surface); box-shadow: 0 1px 3px #1724461c; font-weight: 600; }
 .finder, .lookup { display: flex; align-items: center; gap: 12px; padding: 16px; margin-bottom: 24px; flex-wrap: wrap; }
 .finder input, .lookup input { flex: 1; min-width: 112px; max-width: 280px; }
 .finder .spacer { min-width: 0; }
 .finder select { color: #424b5b; max-width: 184px; }
+.finder .secondary, .lookup .secondary { border: 1px solid var(--line); border-radius: var(--control-radius); min-height: 44px; padding-inline: 12px; }
+.finder .secondary:hover:enabled, .lookup .secondary:hover:enabled { background: var(--accent-wash); }
 .proof, .links { padding: 16px; margin-top: 16px; }
 .proof > p { margin-block: 8px; }
 .empty { text-align: center; color: var(--muted); padding: 32px; }

@@ -206,8 +206,8 @@ function App() {
     })
   const refunded = receipt?.status === 'Cancelled'
   return (
-    <>
-      <header>
+    <div className="workspace">
+      <header className="workspace-header">
         <div className="wrap bar">
           <BrandMark />
           <nav className="roles" aria-label="Role">
@@ -271,12 +271,14 @@ function App() {
               </a>
             )}
           </div>
-          {!receipt && <ol className="steps" aria-label="Payout progress">
-<li aria-current={!rows.length ? 'step' : undefined}>Add people</li>
-<li aria-current={rows.length && (!report || invalid) ? 'step' : undefined}>Review</li>
-<li aria-current={rows.length && report && !invalid ? 'step' : undefined}>Approve</li>
-</ol>}
-<div className="grid">
+          {!receipt && (
+            <ol className="steps" aria-label="Payout progress">
+              <li data-complete={rows.length ? '' : undefined} aria-current={!rows.length ? 'step' : undefined}>Add people</li>
+              <li data-complete={rows.length && report && !invalid ? '' : undefined} aria-current={rows.length && (!report || invalid) ? 'step' : undefined}>Review</li>
+              <li aria-current={rows.length && report && !invalid ? 'step' : undefined}>Approve</li>
+            </ol>
+          )}
+          <div className="grid">
             <section>
               <div className="card list">
                 <div className="head">
@@ -285,7 +287,7 @@ function App() {
                   <small>{rows.length} / 5</small>
                   <div className="spacer" />
                   {!receipt && (
-                    <>
+                    <div className="list-actions">
                       <button
                         className="text"
                         disabled={locked}
@@ -321,7 +323,7 @@ function App() {
                         <Upload />
                         Upload CSV
                       </button>
-                    </>
+                    </div>
                   )}
                 </div>
                 {!rows.length && <p className="empty-copy">Upload a CSV to add people.</p>}
@@ -560,7 +562,7 @@ function App() {
           </div>
         </main>
       )}
-    </>
+    </div>
   )
 }
 createRoot(document.getElementById('root')!).render(<App />)

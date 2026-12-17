@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDownToLine, ArrowUpRight, CheckCircle2, Clock3, Link2,
+  ArrowDownToLine, ArrowRight, ArrowUpRight, CheckCircle2, Clock3, Link2,
   ReceiptText, Search, ShieldCheck, Users,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
@@ -74,6 +74,8 @@ function exact(n: bigint) {
 
 function App() {
   const request = useRef(0)
+  const receiptHeading = useRef<HTMLHeadingElement>(null)
+  const moveFocus = useRef(false)
   const [id, setId] = useState(initial)
   const [hasOpenedReceipt, setHasOpenedReceipt] = useState(Boolean(initial))
   const [data, setData] = useState<Awaited<ReturnType<typeof receipt>>>()
@@ -82,7 +84,7 @@ function App() {
   const [loading, setLoading] = useState(false)
   const [shareStatus, setShareStatus] = useState('')
 
-  async function load(raw: string) {
+  async function load(raw: string, submitted = false) {
     const seq = ++request.current
     setError(undefined)
     setData(undefined)
@@ -103,6 +105,7 @@ function App() {
     try {
       const batch = await receipt(n)
       if (request.current !== seq) return
+      moveFocus.current = submitted
       setData(batch)
       setHasOpenedReceipt(true)
       setLoading(false)
@@ -124,6 +127,12 @@ function App() {
   useEffect(() => {
     if (initial) void load(initial)
   }, [])
+
+  useEffect(() => {
+    if (!data || !moveFocus.current) return
+    moveFocus.current = false
+    receiptHeading.current?.focus()
+  }, [data])
 
   async function copyReceipt() {
     try {
@@ -154,23 +163,23 @@ function App() {
     <div className="receipt-app">
       <ViewerHeader page="receipts" />
 
-      <main className="wrap receipt-main">
+      <main className={'wrap receipt-main' + (showIntro ? ' receipt-main-landing' : '')}>
         <section className={'receipt-lookup' + (showIntro ? ' receipt-landing' : '')} aria-labelledby="lookup-title">
           {showIntro ? (
             <div className="landing-copy">
               <h1 id="lookup-title">Check a payment</h1>
-              <p className="landing-description">See who was paid and how much.</p>
+              <p className="landing-description">See who was paid and how much. Use the receipt link or payout ID from your sender.</p>
             </div>
           ) : (
             <div className="receipt-title">
               <span className="receipt-glyph"><ReceiptText aria-hidden="true" /></span>
               <div>
-                <h1 id="lookup-title">Check a payout</h1>
-                <p>Check who was paid and how much.</p>
+                <h1 id="lookup-title">Receipts</h1>
+                <p>Look up another payout at any time.</p>
               </div>
             </div>
           )}
-          <form className="receipt-search" onSubmit={(e) => { e.preventDefault(); void load(id) }}>
+          <form className="receipt-search" onSubmit={(e) => { e.preventDefault(); void load(id, true) }}>
             {showIntro && <h2>Find a receipt</h2>}
             <label htmlFor="id">Receipt link or payout ID</label>
             <div className="receipt-search-controls">
@@ -206,7 +215,7 @@ function App() {
               <span>on</span>
               <img className="stellar-logo" src={stellarLogo} width={96} height={24} alt="Stellar" />
             </div>
-            <p>Test payments only. No real money moves.</p>
+            <a className="landing-guide" href="/help/#how-it-works">How receipts work <ArrowRight aria-hidden="true" /></a>
           </div>
         )}
 
@@ -223,7 +232,7 @@ function App() {
             <section className="card payout-overview" aria-labelledby="payout-heading">
               <div className="payout-card-head">
                 <div>
-                  <h2 id="payout-heading">Payout receipt</h2>
+                  <h2 id="payout-heading" ref={receiptHeading} tabIndex={-1}>Payout receipt</h2>
                   <div className="payout-id">
                     <span>Payout ID</span><CopyText value={data.id} label="payout ID" />
                   </div>
@@ -250,7 +259,7 @@ function App() {
                   <dd>{data.rows.length}</dd>
                 </div>
                 <div>
-                  <dt><Clock3 aria-hidden="true" />Send by</dt>
+                  <dt><Clock3 aria-hidden="true" />{data.status === 'Pending' ? 'Send by' : 'Deadline'}</dt>
                   <dd>{new Date(data.expiry).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
                 </div>
               </dl>
@@ -289,37 +298,38 @@ function App() {
                 </table>
               </section>
 
-              <section className="card receipt-panel" aria-labelledby="transactions">
-                <div className="receipt-panel-head">
-                  <span className="receipt-glyph"><ReceiptText aria-hidden="true" /></span>
-                  <h2 id="transactions">Payment activity</h2>
-                </div>
-                {!links ? <p className="receipt-message" role="status">Finding transactions…</p> : (
-                  <>
-                    {links.links.length > 0 && (
-                      <ul className="transaction-list">
-                        {links.links.map((tx) => (
-                          <li className="tx" key={tx.hash}>
-                            <span className="transaction-name">
-                              {tx.label === 'Funding' ? <ArrowDownToLine aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
-                              <span>{tx.label === 'Execution' ? 'Payment' : tx.label === 'Funding' ? 'Funds set aside' : tx.label}{!tx.success && <small>Failed</small>}</span>
-                            </span>
-                            <TxLink hash={tx.hash} label={'Open ' + tx.label.toLowerCase() + ' transaction'} />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {(links.partial || !links.links.length) && (
-                      <p className="receipt-message">Some transaction links are unavailable.</p>
-                    )}
-                  </>
+              <div className="receipt-sidebar">
+                <section className="card receipt-panel" aria-labelledby="transactions">
+                  <div className="receipt-panel-head">
+                    <span className="receipt-glyph"><ReceiptText aria-hidden="true" /></span>
+                    <h2 id="transactions">Payment activity</h2>
+                  </div>
+                  {!links ? <p className="receipt-message" role="status">Finding transactions…</p> : (
+                    <>
+                      {links.links.length > 0 && (
+                        <ul className="transaction-list">
+                          {links.links.map((tx) => (
+                            <li className="tx" key={tx.hash}>
+                              <span className="transaction-name">
+                                {tx.label === 'Funding' ? <ArrowDownToLine aria-hidden="true" /> : <ArrowUpRight aria-hidden="true" />}
+                                <span>{tx.label === 'Execution' ? 'Payment' : tx.label === 'Funding' ? 'Funds set aside' : tx.label}{!tx.success && <small>Failed</small>}</span>
+                              </span>
+                              <TxLink hash={tx.hash} label={'Open ' + tx.label.toLowerCase() + ' transaction'} />
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {(links.partial || !links.links.length) && (
+                        <p className="receipt-message">Some transaction links are unavailable.</p>
+                      )}
+                    </>
+                  )}
+                </section>
+                {data.status === 'Executed' && (
+                  <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
                 )}
-              </section>
+              </div>
             </div>
-
-            {data.status === 'Executed' && (
-              <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
-            )}
 
             <footer className="receipt-provenance">
               <div><ShieldCheck aria-hidden="true" />Verified on Stellar’s test network</div>

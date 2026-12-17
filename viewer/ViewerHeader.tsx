@@ -20,7 +20,7 @@ export function ViewerHeader({ page }: { page: 'receipts' | 'help' | 'docs' }) {
           ))}
         </nav>
         <div className="spacer" />
-        <TestMode label="Test payments" />
+        <TestMode />
       </div>
     </header>
   )
