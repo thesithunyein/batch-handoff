@@ -1,4 +1,4 @@
-import { ArrowRight, CircleHelp, FileCheck2, Link2, LockKeyhole, Search, Send } from 'lucide-react'
+import { ArrowRight, CircleHelp, FileCheck2, Link2, LockKeyhole, Minus, Plus, Search, Send } from 'lucide-react'
 
 export const helpSections = [
   ['how-it-works', 'Find a receipt'],
@@ -110,10 +110,10 @@ function Content() {
 
       <section className="support-section" aria-labelledby="faq">
         <h2 id="faq">Common questions</h2>
-        <div className="card support-faq">
+        <div className="support-faq">
           {questions.map(([id, question, answer]) => (
             <details key={id} id={id}>
-              <summary>{question}</summary>
+              <summary>{question}<span aria-hidden="true"><Plus /><Minus /></span></summary>
               <p>{answer}</p>
             </details>
           ))}

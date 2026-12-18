@@ -74,22 +74,21 @@
 .support-detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }
 .support-detail-grid .card { padding: 16px; }
 .support-detail-grid h3 { display: flex; align-items: center; gap: 8px; }
-.support-faq { margin-top: 16px; padding: 0 16px; }
-.support-faq details + details { border-top: 1px solid var(--line); }
-.support-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 8px 0; font-weight: 600; list-style: none; }
+.support-faq { display: grid; gap: 10px; margin-top: 16px; }
+.support-faq details { border: 1px solid var(--line); border-radius: 14px; background: var(--surface); box-shadow: var(--panel-shadow); }
+.support-faq summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 12px 16px; border-radius: inherit; font-weight: 600; list-style: none; }
+.support-faq summary:hover { background: var(--wash); }
+.support-faq summary:focus-visible { outline-offset: -4px; }
 .support-faq summary::-webkit-details-marker { display: none; }
-.support-faq summary::after {
-  content: '';
+.support-faq summary > span {
+  display: grid;
+  place-items: center;
   flex: none;
-  width: 8px;
-  height: 8px;
-  margin-inline: 8px;
-  border-block-end: 1.5px solid var(--icon-ink);
-  border-inline-end: 1.5px solid var(--icon-ink);
-  transform: rotate(45deg);
+  color: var(--icon-ink);
 }
-.support-faq details[open] summary::after { transform: rotate(225deg); }
-.support-faq p { max-width: 65ch; margin: 0 0 16px; color: var(--muted); }
+.support-faq details:not([open]) summary svg:last-child,
+.support-faq details[open] summary svg:first-child { display: none; }
+.support-faq p { max-width: 65ch; margin: 0 16px 16px; color: var(--muted); }
 .support-command {
   margin-top: 16px;
   overflow: hidden;

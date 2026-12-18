@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDownToLine, CheckCircle2, Link2, Search,
+  ArrowDownToLine, CheckCircle2, Link2, Search, Send, LockKeyhole, ReceiptText,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '../src/style.css'
@@ -187,6 +187,7 @@ function App() {
             </div>
           )}
           <form className="receipt-search" onSubmit={(e) => { e.preventDefault(); void load(id, true) }}>
+            {showIntro && <h2>Find a receipt</h2>}
             <label htmlFor="id">Receipt link or payout ID</label>
             <div className="receipt-search-controls">
               <input
@@ -304,52 +305,63 @@ function App() {
                             </span>
                           </span>
                         </span></td>
-                        <td className="recipient-amount">{amount(n)} <span>USDC</span></td>
+                        <td className="recipient-amount"><span className="receipt-amount-chip">{amount(n)} <span>USDC</span></span></td>
                       </tr>
                     )
                   })}</tbody>
                 </table>
               </section>
 
-              <section className="card receipt-panel receipt-activity" aria-labelledby="transactions">
-                <div className="receipt-panel-head">
-                  <h2 id="transactions">Payment activity</h2>
-                </div>
-                {!links ? <p className="receipt-message" role="status">Finding transactions…</p> : (
-                  <>
-                    {links.links.length > 0 && (
-                      <ul className="transaction-list">
-                        {links.links.map((tx) => (
-                          <li className="tx" key={tx.hash}>
-                            <span className="transaction-name">
-                              {tx.label === 'Execution' ? 'Payment' : tx.label === 'Funding' ? 'Funds set aside' : tx.label}
-                              {!tx.success && <small>Failed</small>}
-                            </span>
-                            <TxLink hash={tx.hash} label={'Open ' + tx.label.toLowerCase() + ' transaction'} />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    {(links.partial || !links.links.length) && (
-                      <p className="receipt-message">Some transaction links are unavailable.</p>
-                    )}
-                  </>
-                )}
-                {data.status === 'Executed' && (
-                  <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
-                )}
-                <details className="receipt-network">
-                  <summary>
-                    <span>Network details</span>
-                    <span className="receipt-network-name">Stellar Testnet</span>
-                  </summary>
-                  <dl>
-                    <div><dt>Payout ID</dt><dd><CopyText value={data.id} label="payout ID" /></dd></div>
-                    <div><dt>Payout contract</dt><dd><CopyText value={contract} label="payout contract ID" /></dd></div>
-                    <div><dt>Ledger checked</dt><dd>{data.ledger.toLocaleString()}</dd></div>
-                  </dl>
-                </details>
-              </section>
+              <div className="receipt-side">
+                <section className="card receipt-panel" aria-labelledby="transactions">
+                  <div className="receipt-panel-head">
+                    <h2 id="transactions">Payment activity</h2>
+                  </div>
+                  {!links ? <p className="receipt-message" role="status">Finding transactions…</p> : (
+                    <>
+                      {links.links.length > 0 && (
+                        <ul className="transaction-list">
+                          {links.links.map((tx) => {
+                            const Icon = tx.label === 'Execution' ? Send : tx.label === 'Funding' ? LockKeyhole : ReceiptText
+                            return (
+                              <li className="tx" key={tx.hash}>
+                                <span className="tx-icon" aria-hidden="true"><Icon /></span>
+                                <span className="transaction-name">
+                                  {tx.label === 'Execution' ? 'Payment' : tx.label === 'Funding' ? 'Funds set aside' : tx.label}
+                                  {!tx.success && <small>Failed</small>}
+                                </span>
+                                <TxLink hash={tx.hash} label={'Open ' + tx.label.toLowerCase() + ' transaction'} />
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                      {(links.partial || !links.links.length) && (
+                        <p className="receipt-message">Some transaction links are unavailable.</p>
+                      )}
+                    </>
+                  )}
+                </section>
+                <section className="card receipt-panel receipt-tools" aria-labelledby="receipt-tools-heading">
+                  <div className="receipt-panel-head">
+                    <h2 id="receipt-tools-heading">Receipt tools</h2>
+                  </div>
+                  {data.status === 'Executed' && (
+                    <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
+                  )}
+                  <details className="receipt-network">
+                    <summary>
+                      <span>Network details</span>
+                      <span className="receipt-network-name">Stellar Testnet</span>
+                    </summary>
+                    <dl>
+                      <div><dt>Payout ID</dt><dd><CopyText value={data.id} label="payout ID" /></dd></div>
+                      <div><dt>Payout contract</dt><dd><CopyText value={contract} label="payout contract ID" /></dd></div>
+                      <div><dt>Ledger checked</dt><dd>{data.ledger.toLocaleString()}</dd></div>
+                    </dl>
+                  </details>
+                </section>
+              </div>
             </div>
           </div>
         )}

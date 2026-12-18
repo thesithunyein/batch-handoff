@@ -36,6 +36,7 @@ import {
 
 import { BrandMark, TestMode, Currency, CopyText, TxLink, Details, ErrorNotice, statusLabel } from './product'
 import { Bookkeeper, remember } from './Bookkeeper'
+import { WalletNotice } from './WalletNotice'
 type Row = Payment & { name: string }
 type Receipt = { id: string; hash: string; cancelHash?: string; status: string }
 const storage = 'batch-handoff:' + contract + (demo ? ':demo' : ':wallet')
@@ -62,6 +63,8 @@ function App() {
   const [report, setReport] = useState<Report>()
   const [expiry, setExpiry] = useState(date(7))
   const [error, setError] = useState('')
+  const [walletError, setWalletError] = useState('')
+  const walletButton = useRef<HTMLButtonElement>(null)
   const [busy, setBusy] = useState('')
   const [connected, setConnected] = useState(demo)
   const [receipt, setReceipt] = useState<Receipt>()
@@ -96,13 +99,13 @@ function App() {
       setError('Sample unavailable. Upload a CSV or try again.')
     }
   }
-  async function task(label: string, work: () => Promise<void>) {
+  async function task(label: string, work: () => Promise<void>, onError = setError) {
     setError('')
     setBusy(label)
     try {
       await work()
     } catch (e) {
-      setError((e as Error).message)
+      onError((e as Error).message)
     } finally {
       setBusy('')
     }
@@ -200,11 +203,13 @@ function App() {
       save(next)
       await sync(next)
     })
-  const wallet = () =>
-    task('Connecting', async () => {
+  const wallet = () => {
+    setWalletError('')
+    return task('Connecting', async () => {
       await connect(keeper ? bookkeeper : owner)
       setConnected(true)
-    })
+    }, setWalletError)
+  }
   const refunded = receipt?.status === 'Cancelled'
   return (
     <div className="workspace">
@@ -222,6 +227,7 @@ function App() {
                   setKeeper(!!i)
                   setConnected(demo)
                   setError('')
+                  setWalletError('')
                   if (!i && receipt)
                     void task('Refreshing', () => sync(receipt))
                   else if (!i) refresh((v) => v + 1)
@@ -243,13 +249,24 @@ function App() {
               <CopyText value={keeper ? bookkeeper : owner} />
             </div>
           ) : (
-            <button className="secondary" disabled={!!busy} onClick={wallet}>
-              <Wallet />
-              Connect wallet
+            <button ref={walletButton} className="secondary" disabled={!!busy} onClick={wallet}>
+              {busy === 'Connecting' ? <LoaderCircle aria-hidden="true" /> : <Wallet aria-hidden="true" />}
+              {busy === 'Connecting' ? 'Connecting…' : 'Connect wallet'}
             </button>
           )}
         </div>
       </header>
+      {walletError && (
+        <WalletNotice
+          error={walletError}
+          onRetry={wallet}
+          retryDisabled={!!busy}
+          onDismiss={() => {
+            setWalletError('')
+            walletButton.current?.focus({ preventScroll: true })
+          }}
+        />
+      )}
       {keeper ? (
         <Bookkeeper
           connected={connected}

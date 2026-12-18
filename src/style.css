@@ -2,19 +2,20 @@
   font: 400 14px/1.5 'Inter Variable', Inter, sans-serif;
   font-variant-numeric: tabular-nums;
   color: #151c2e;
-  background: #f7f8fb;
+  background: #f6f7f9;
   --ink: #151c2e;
   --muted: #526079;
   --line: #dce2ec;
   --surface: #fff;
-  --canvas: #f7f8fb;
+  --canvas: #f6f7f9;
   --accent: #2848cf;
   --accent-hover: #203aab;
   --wash: #f3f5fa;
   --accent-wash: #edf1ff;
   --icon-ink: #2848b3;
-  --radius: 16px;
-  --control-radius: 9px;
+  --radius: 20px;
+  --control-radius: 12px;
+  --panel-shadow: 0 2px 4px #15234406, 0 8px 22px #15234407;
 }
 * { box-sizing: border-box; }
 body { margin: 0; }
@@ -58,12 +59,13 @@ header { border-bottom: 1px solid var(--line); background: #fff; }
 .intro p:not(.role-label) { margin-top: 8px; color: var(--muted); font-size: 16px; }
 .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 31%); gap: 24px; align-items: start; padding-bottom: 48px; }
 .grid > *, .card { min-width: 0; }
-.card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--panel-shadow); }
 .head, .foot, .pair, .summary, .receipt > div { display: flex; align-items: center; gap: 8px; }
 .head { padding: 16px 24px; min-height: 64px; flex-wrap: wrap; }
 .head small { color: var(--muted); }
 .panel-icon { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: var(--control-radius); color: var(--icon-ink); background: var(--accent-wash); }
 .panel-icon svg { width: 15px; height: 15px; }
+.workspace-header .roles, .workspace-header .roles button { border-radius: 999px; }
 .foot { padding: 12px 24px; color: var(--muted); font-size: 12px; flex-wrap: wrap; }
 .foot > span:first-of-type { overflow-wrap: anywhere; }
 .scroll { overflow-x: auto; }
@@ -107,6 +109,44 @@ input::placeholder { color: #5d6980; }
 .receipt .text { justify-self: start; }
 .notice { background: #fff6f5; border-radius: 8px; color: #8e2727; margin: 8px 0; padding: 12px; overflow-wrap: anywhere; }
 .list > .notice { margin: 8px 16px 16px; }
+.wallet-notice {
+  position: fixed;
+  z-index: 20;
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(384px, calc(100% - 32px));
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 24px #16204026;
+  animation: wallet-notice-in 160ms ease-out;
+}
+.wallet-notice-icon { width: 20px; height: 20px; color: #a02828; margin-top: 2px; }
+.wallet-notice-body p { margin: 4px 0 0; font-size: 14px; overflow-wrap: anywhere; }
+.wallet-notice-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 8px; }
+.wallet-notice-actions > * { display: inline-flex; align-items: center; min-height: 32px; padding: 0; font-size: 14px; }
+.wallet-notice-dismiss {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin: -4px -4px 0 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.wallet-notice-dismiss:hover { background: var(--accent-wash); }
+.wallet-notice-dismiss svg { width: 16px; height: 16px; }
+@keyframes wallet-notice-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
 .info { display: flex; gap: 12px; border: 1px solid #d5eadc; background: #f1f9f4; color: #21583e; margin-block: 16px; padding: 16px; border-radius: 12px; }
 .details { font-size: 12px; color: var(--muted); margin-block: 4px; }
 .details summary { width: fit-content; padding-block: 4px; }
@@ -141,6 +181,14 @@ input::placeholder { color: #5d6980; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .workspace > main { animation: workspace-in 180ms ease-out both; }
+  @keyframes workspace-in {
+    from { opacity: .65; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 }
 
 .usdc-badge { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; font-size: 14px; font-weight: 500; letter-spacing: 0; white-space: nowrap; }

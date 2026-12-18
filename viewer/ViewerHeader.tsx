@@ -21,7 +21,6 @@ export function ViewerHeader({ page }: { page: 'receipts' | 'help' | 'docs' }) {
             </a>
           ))}
         </nav>
-        <div className="spacer" />
         <TestMode />
       </div>
     </header>
