@@ -212,9 +212,10 @@
 }
 .payout-explanation strong { color: white; }
 .recipient-label { display: grid; gap: 2px; }
-.recipient-address { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-.recipient-address a { min-height: 24px; font-size: 12px; color: var(--icon-ink); }
-.recipient-address a:hover { color: var(--ink); text-decoration: underline; }
+.recipient-label .copy { justify-self: start; }
+.recipient-balance { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; color: var(--muted); font-size: 12px; }
+.recipient-balance a { display: inline-block; padding-block: 3px; color: var(--icon-ink); overflow-wrap: anywhere; }
+.recipient-balance a:hover { color: var(--ink); text-decoration: underline; }
 .receipt-landing .receipt-search { grid-area: form; }
 .lookup-help { margin-top: 12px; color: var(--muted); font-size: 12px; }
 .receipt-app a,

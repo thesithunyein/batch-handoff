@@ -10,6 +10,8 @@ import { rpc } from '../stellar-toolchain.json'
 
 export const contract = batch
 export const explorer = 'https://stellar.expert/explorer/testnet/'
+const horizonAccounts = 'https://horizon-testnet.stellar.org/accounts/'
+const usdcIssuer = 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
 
 async function query<T>(
   method: 'getLedgerEntries' | 'getLatestLedger',
@@ -79,6 +81,37 @@ export async function receipt(id: string) {
   }
 }
 
+type WalletBalance = bigint | 'No USDC trustline' | 'Wallet not found' | 'Unavailable'
+
+async function walletBalance(address: string): Promise<WalletBalance> {
+  try {
+    const response = await fetch(horizonAccounts + encodeURIComponent(address), {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(10000),
+    })
+    if (response.status === 404) return 'Wallet not found'
+    if (!response.ok) return 'Unavailable'
+    const account: {
+      account_id: string
+      balances: { asset_code?: string; asset_issuer?: string; balance: string }[]
+    } = await response.json()
+    if (account.account_id !== address || !Array.isArray(account.balances)) return 'Unavailable'
+    const line = account.balances.find(balance => balance.asset_code === 'USDC' && balance.asset_issuer === usdcIssuer)
+    if (!line) return 'No USDC trustline'
+    if (typeof line.balance !== 'string' || !/^\d+\.\d{7}$/.test(line.balance)) return 'Unavailable'
+    return BigInt(line.balance.replace('.', ''))
+  } catch {
+    return 'Unavailable'
+  }
+}
+
+export async function walletBalances(addresses: string[]) {
+  const entries = await Promise.all([...new Set(addresses)].map(async (address) => (
+    [address, await walletBalance(address)] as const
+  )))
+  return new Map(entries)
+}
+
 type Invocation = {
   type: string
   parameters?: { value: string }[]
@@ -93,8 +126,7 @@ const labels = {
 export type Tx = { label: string; hash: string; success: boolean }
 async function operations(account: string, id: string): Promise<Tx[]> {
   const res = await fetch(
-    'https://horizon-testnet.stellar.org/accounts/' +
-      account +
+    horizonAccounts + account +
       '/operations?order=desc&limit=200&include_failed=true',
     { signal: AbortSignal.timeout(12000) },
   )

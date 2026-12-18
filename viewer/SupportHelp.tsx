@@ -59,6 +59,7 @@ function Content() {
       <section className="support-section" aria-labelledby="receipt-status">
         <h2 id="receipt-status">Read the status</h2>
         <p>The status at the top describes the whole payout.</p>
+        <p>Amount paid is the amount from this payout. Wallet balance is the amount of Testnet USDC currently held, checked when you open the receipt.</p>
         <dl className="support-statuses card">
           {statuses.map(([status, description]) => (
             <div key={status}>

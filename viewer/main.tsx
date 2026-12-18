@@ -9,7 +9,7 @@ import './viewer.css'
 import {
   CopyText, Details, TxLink, UsdcBadge,
 } from '../src/product'
-import { contract, explorer, history as transactions, receipt } from './ledger'
+import { contract, explorer, history as transactions, receipt, walletBalances } from './ledger'
 import { ViewerHeader } from './ViewerHeader'
 import { ViewerFooter } from './ViewerFooter'
 import { ReceiptIllustration } from './ReceiptIllustration'
@@ -78,6 +78,7 @@ function App() {
   const [hasOpenedReceipt, setHasOpenedReceipt] = useState(Boolean(initial))
   const [data, setData] = useState<Awaited<ReturnType<typeof receipt>>>()
   const [links, setLinks] = useState<Awaited<ReturnType<typeof transactions>>>()
+  const [balances, setBalances] = useState<Awaited<ReturnType<typeof walletBalances>>>()
   const [error, setError] = useState<LookupError>()
   const [loading, setLoading] = useState(false)
   const [shareStatus, setShareStatus] = useState('')
@@ -87,6 +88,7 @@ function App() {
     setError(undefined)
     setData(undefined)
     setLinks(undefined)
+    setBalances(undefined)
     setShareStatus('')
     setLoading(false)
     const n = payoutId(raw)
@@ -107,6 +109,9 @@ function App() {
       setData(batch)
       setHasOpenedReceipt(true)
       setLoading(false)
+      void walletBalances(batch.rows.map(([address]) => address)).then((result) => {
+        if (request.current === seq) setBalances(result)
+      })
       const result = await transactions(n)
       if (request.current === seq) setLinks(result)
     } catch (e) {
@@ -264,21 +269,28 @@ function App() {
                 <RecipientSplit rows={data.rows} total={data.total} />
                 <table className="receipt-table">
                   <thead><tr><th scope="col">Recipient</th><th scope="col">{data.status === 'Executed' ? 'Amount paid' : 'Planned amount'}</th></tr></thead>
-                  <tbody>{data.rows.map(([address, n], i) => (
-                    <tr key={i}>
-                      <td><span className="person">
-                        <span className={'recipient-dot split-color-' + (i % 5)} aria-hidden="true" />
-                        <span className="recipient-label">
-                          <strong>Recipient {i + 1}</strong>
-                          <span className="recipient-address">
+                  <tbody>{data.rows.map(([address, n], i) => {
+                    const balance = balances?.get(address)
+                    const walletAmount = typeof balance === 'bigint'
+                      ? amount(balance) + ' USDC'
+                      : balance ?? 'Checking…'
+                    return (
+                      <tr key={i}>
+                        <td><span className="person">
+                          <span className={'recipient-dot split-color-' + (i % 5)} aria-hidden="true" />
+                          <span className="recipient-label">
+                            <strong>Recipient {i + 1}</strong>
                             <CopyText value={address} label="payment address" />
-                            <a href={explorer + 'account/' + address} aria-label={'View current balance for recipient ' + (i + 1)} target="_blank" rel="noreferrer">Balance</a>
+                            <span className="recipient-balance">
+                              <span>Wallet balance</span>
+                              <a href={explorer + 'account/' + address} aria-label={'View current balance for recipient ' + (i + 1) + ', ' + walletAmount} target="_blank" rel="noreferrer">{walletAmount}</a>
+                            </span>
                           </span>
-                        </span>
-                      </span></td>
-                      <td className="recipient-amount">{amount(n)} <span>USDC</span></td>
-                    </tr>
-                  ))}</tbody>
+                        </span></td>
+                        <td className="recipient-amount">{amount(n)} <span>USDC</span></td>
+                      </tr>
+                    )
+                  })}</tbody>
                 </table>
               </section>
 
