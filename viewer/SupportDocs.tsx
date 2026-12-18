@@ -7,9 +7,9 @@ import { usdcSac } from '../stellar-toolchain.json'
 const repo = 'https://github.com/thesithunyein/batch-handoff'
 const source = repo + '/blob/main/'
 const explorer = 'https://stellar.expert/explorer/testnet/'
-const paidReceipt = '/?batch=14790385164248516495'
+const paidReceipt = '/?batch=5115447304648815714'
 const proofs = [
-  { title: 'Open a paid receipt', href: paidReceipt, outcome: 'Paid', description: 'Three recipients received 2, 3, and 4 test USDC. Payment activity links to the funding and execution transactions.' },
+  { title: 'Open the Varial payout receipt', href: paidReceipt, outcome: 'Paid', description: 'The owner and bookkeeper signed in Varial. The receipt links to both transactions and shows the three test USDC payments.' },
   { title: 'Inspect a blocked second payment', href: explorer + 'tx/659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f', outcome: 'Rejected on-chain', description: 'A second execution was signed and submitted. Stellar recorded the failure and the recipient balances stayed the same.' },
   { title: 'Inspect a payout that rolled back', href: explorer + 'tx/c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4', outcome: 'Rejected on-chain', description: 'The last recipient could not receive USDC. Earlier transfers rolled back, and the owner later recovered the funds.' },
 ]

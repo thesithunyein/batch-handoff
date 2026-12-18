@@ -215,7 +215,7 @@ function App() {
             {showIntro ? (
               <div className="lookup-note">
                 <span id="lookup-note">No wallet or account needed.</span>
-                <a href="/?batch=14790385164248516495">See an example receipt</a>
+                <a href="/?batch=5115447304648815714">See a paid receipt</a>
               </div>
             ) : (
               <p id="lookup-help" className="lookup-help">

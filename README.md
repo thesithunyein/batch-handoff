@@ -6,7 +6,11 @@
 
 Small agencies often need a bookkeeper to pay contractors without giving them the company wallet. With Batch Handoff, an owner approves and escrows up to five exact Stellar payments. The bookkeeper releases them together with a delegated signature. They cannot change recipients, redirect funds or pay the same batch twice. If any transfer fails, the whole payout rolls back.
 
-[Open the paid testnet receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) · [Verify paid and failed transactions](https://batch-handoff.vercel.app/docs/#verify-payments) · [Run the full flow](#run-in-one-command)
+## For judges
+
+- **Open a paid receipt.** The owner funded payout `5115447304648815714` in Varial. The bookkeeper sent 2, 3 and 4 test USDC through the smart account. [Live Varial receipt](https://batch-handoff.vercel.app/?batch=5115447304648815714)
+- **Run the full flow.** From a clean clone with Node 24 LTS or Node 22 LTS (22.12+), run `npm run demo:fresh`. Open the printed URL and choose **Approve and lock funds**, then **Send payments**. [Setup and expected output](#run-in-one-command)
+- **Verify the ledger.** Start with the [payout contract](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B), [Varial funding transaction](https://stellar.expert/explorer/testnet/tx/4e7dd0f238caf083a9d366d115f995a99e1c9dcafd62549f223ff83af90e718c) and [Varial execution transaction](https://stellar.expert/explorer/testnet/tx/13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890). The [evidence table](#circle-usdc-evidence) includes separate submitted transactions for duplicate rejection and atomic rollback.
 
 [Receipt Help](https://batch-handoff.vercel.app/help/) · [Developer Docs](https://batch-handoff.vercel.app/docs/)
 
@@ -30,11 +34,11 @@ From a clean clone on **macOS, Linux or Windows**, use Node **24 LTS** (or 22 LT
 npm run demo:fresh
 ```
 
-Allow a few minutes on first launch. Open [the local demo](http://127.0.0.1:4173) if the browser does not open automatically. The UI labels **DEMO** as **Test USD**. DEMO is a self-issued Stellar Testnet asset with no monetary value. The published deployment below uses Circle Testnet USDC.
+Allow a few minutes on first launch. Open [the local workspace](http://127.0.0.1:4173) if the browser does not open automatically. The local workspace uses **Test USD**, a self-issued Stellar Testnet asset with no monetary value. The published receipts use Circle Testnet USDC.
 
 1. In **Approve**, wait for three Ready rows. Choose **Approve and lock funds**. Copy the payout ID once the summary shows Ready.
 2. Switch to **Send**. The latest ID opens automatically. You can also paste the ID or use **Recent payouts**. Amounts, recipients, expiry and status come from the contract. If you uploaded a CSV, use **Compare with your payout file** before sending.
-3. Choose **Send payments**. Verify the 2, 3 and 4 DEMO payments on the receipt. Open the execution link in Stellar Expert.
+3. Choose **Send payments**. Verify the 2, 3 and 4 Test USD payments on the receipt. Open the execution link in Stellar Expert.
 4. Choose **Send again** to see **Already paid**. The app checks the repeat in simulation. Switch back to **Approve** to confirm Paid. Stop with Ctrl+C.
 
 The first run installs locked packages. Friendbot funds a local issuer, which creates the other accounts, establishes trustlines and issues 100 DEMO. The JS SDK checks the pinned WASM hashes on Testnet, creates independent contracts and verifies the delegated rule. Repeating the command reuses the ignored `.env.judge` and `.judge.local.json` and replenishes the owner below 9 DEMO. Keep those files private. Never expose the local signer through a tunnel or public host.
@@ -50,6 +54,8 @@ The first run installs locked packages. Friendbot funds a local issuer, which cr
 | Batch contract | [`CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B`](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B) |
 | OpenZeppelin 0.8.0 smart account | [`CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ`](https://stellar.expert/explorer/testnet/contract/CDUD25QEHL3EFI5WYO3COGSFPBAHUIGHZPEZ7RLQKKE4OKSBGCGSLQAZ) |
 | Circle Testnet USDC asset contract | [`CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA`](https://stellar.expert/explorer/testnet/contract/CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA) |
+| Varial owner funded 9 USDC · payout `5115447304648815714` | [`4e7dd0f238caf083a9d366d115f995a99e1c9dcafd62549f223ff83af90e718c`](https://stellar.expert/explorer/testnet/tx/4e7dd0f238caf083a9d366d115f995a99e1c9dcafd62549f223ff83af90e718c) |
+| Varial bookkeeper executed the same payout with verified delegated authorization | [`13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890`](https://stellar.expert/explorer/testnet/tx/13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890) |
 | Owner funded 9 USDC · batch `14790385164248516495` | [`2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567`](https://stellar.expert/explorer/testnet/tx/2234f1f3f7ac6d926ae74133c70c3260fef1d55314d4dd2a523a9e63d8936567) |
 | Bookkeeper paid the same batch | [`9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e`](https://stellar.expert/explorer/testnet/tx/9d17a2fed3c8f522495be426cf1f3390c9bc64661c24e82bc359a6985de28a1e) |
 | Day 4 A · submitted duplicate failed with #1 · `12793108397430960894` | [`659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f`](https://stellar.expert/explorer/testnet/tx/659fdd62bfbdff855e7eafd78715636659b83a81d78c40383d38c07c075bad1f) |
@@ -73,13 +79,13 @@ After `npm ci`, run `npm run build:viewer` and `npm run preview:viewer`. Open [t
 
 On a paid receipt, open **Compare with your payout file** and choose the original `name,address,amount` CSV. The comparison checks each address and exact amount, independent of file order, and lists rows found on only one side. The file stays in the browser. The public viewer also offers **Download CSV** with the payment addresses, exact amounts, asset and network. The filename contains the payout ID.
 
-Try the comparison on the [published receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) with the [matching payout file](https://raw.githubusercontent.com/thesithunyein/batch-handoff/main/public/sample.csv). Use the [five-minute workflow test](docs/workflow-test.md) to see where a first-time owner or bookkeeper needs help.
+Try the comparison on the [Varial receipt](https://batch-handoff.vercel.app/?batch=5115447304648815714) with the [matching payout file](https://raw.githubusercontent.com/thesithunyein/batch-handoff/main/public/sample.csv). The [earlier paid receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) documents the original Testnet run. Use the [five-minute workflow test](docs/workflow-test.md) to observe a first-time owner or bookkeeper.
 
 ## Verification and limitations
 
 - **CI** runs Rust unit tests, TypeScript checks and both builds on Ubuntu and macOS. The badge tracks this workflow. The separate [Testnet payout workflow](https://github.com/thesithunyein/batch-handoff/actions/workflows/testnet.yml) runs daily at 03:23 UTC and on demand. It provisions isolated accounts and runs `npm run test:testnet-payout` to pay 9 DEMO and verifies that a duplicate simulation leaves balances unchanged. Testnet commands retry up to three times before the workflow reports failure.
 - **Network** — Friendbot, Horizon, RPC and both pinned WASMs must be available. Retry interrupted setup with the same command. A Testnet reset can invalidate IDs or require the WASMs to be uploaded again. If confirmation is interrupted, reopen the ID and use **Refresh status** before retrying.
-- **Signing** — Both roles were browser-tested with local Testnet keys. The Varial extension integration is implemented. Live wallet signatures, including delegated authorization, remain unverified. The demo signer is for a trusted local machine.
+- **Signing** — Both roles completed the same Testnet payout with Varial in Firefox. The execution envelope and the bookkeeper’s Soroban authorization signature were verified against the configured smart-account rule. The one-command workspace uses a local Testnet signer.
 - **Evidence** — The interactive repeat stops in simulation. The linked Day 4 failures were signed and included in ledgers. The viewer reads the published USDC deployment only and searches the latest 200 operations per owner and bookkeeper account for links. It cannot look up isolated DEMO batches. Names are display-only and recent IDs are browser-local.
 - Each team deploys its own contract (one owner per deployment). Multi-team support is on the roadmap.
 

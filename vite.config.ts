@@ -11,6 +11,8 @@ export default defineConfig(({ mode }) => ({
     ),
   },
   plugins: [react(), ...(mode === 'demo' ? [demoSigner] : [])],
+  // Discover both wallet dependencies before the first Approve-to-Send handoff.
+  optimizeDeps: { include: ['@stellar/varial-sdk', 'smart-account-kit'] },
   build: {
     outDir: mode === 'demo' ? '.demo-dist' : 'dist',
     rolldownOptions: chunks,

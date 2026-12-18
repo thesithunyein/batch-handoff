@@ -58,6 +58,10 @@ export function ErrorNotice({ error }: { error: string }) {
   else if (/numeric batch|invalid batch/i.test(error)) message = 'Enter a valid payout ID.'
   else if (/not found|no live batch|#6\)/i.test(error)) message = 'We couldn’t find that payout.'
   else if (/confirmation|before retrying/i.test(error)) message = 'Check the payout status before retrying.'
+  else if (/error loading dynamically imported module|failed to fetch dynamically imported module/i.test(error)) {
+    message = 'Refresh this page and try again.'
+    help = 'Use the same payout ID after refreshing.'
+  }
   else if (/wallet|varial/i.test(error)) message = /declined|did not sign/i.test(error) ? 'Wallet approval declined.' : 'Check your wallet and try again.'
   else if (/CSV|rows|columns/i.test(error)) message = 'Check your file against the sample.'
   return <div className="notice"><div role="alert"><strong>{message}</strong>{help&&<p>{help}</p>}</div><Details lines={[error]}/></div>

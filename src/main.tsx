@@ -259,6 +259,8 @@ function App() {
       {walletError && (
         <WalletNotice
           error={walletError}
+          role={keeper ? 'bookkeeper' : 'owner'}
+          address={keeper ? bookkeeper : owner}
           onRetry={wallet}
           retryDisabled={!!busy}
           onDismiss={() => {
