@@ -22,7 +22,7 @@ Choose the last valid date (default seven days ahead, local time). **Approve and
 
 The [demo signer](../server/demo.ts) runs inside Vite preview on loopback. It accepts same-origin JSON, builds funding, cancellation or delegated execution itself for the fixed contract and Testnet passphrase, and signs locally. It never accepts arbitrary transaction XDR. Vite environment loading is disabled. The browser receives public data and transaction hashes. Keep this service private on a trusted machine, never tunnel it, and use dedicated Testnet keys only. The public repo contains no shared judge key. A fresh clone can inspect the UI and evidence, but cannot move the published owner's funds without its signer.
 
-Wallet mode uses the [official Varial SDK](https://github.com/stellar/freighter-developer-docs/blob/main/extension/installation.md) for the owner envelope. The SDK also exposes `signAuthEntry`. The bookkeeper path requests this signature for the delegated authorization and a second signature for the envelope. Both browser roles are verified with local demo signing. Live extension signing remains unverified.
+Wallet mode uses the [official Varial SDK](https://github.com/stellar/freighter-developer-docs/blob/main/extension/installation.md) for the owner envelope. The bookkeeper path uses `signAuthEntry` for the delegated authorization and a second signature for the envelope. Both roles completed the same 9 USDC Testnet payout with Varial in Firefox. The execution envelope and delegated signature were verified against the registered bookkeeper and the smart-account rule. [Paid receipt and transaction links](https://batch-handoff.vercel.app/?batch=5115447304648815714)
 
 ## How to run the payout
 

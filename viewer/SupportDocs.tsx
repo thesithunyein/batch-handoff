@@ -148,7 +148,7 @@ npm run demo:fresh`} />
         <dl className="support-statuses card support-limits">
           <div><dt>Confirmation interrupted</dt><dd>Reopen the payout and use Refresh status before sending again.</dd></div>
           <div><dt>Testnet dependencies</dt><dd>The local flow needs working Testnet services and the pinned contract builds. Run the same setup command again after a temporary outage.</dd></div>
-          <div><dt>Wallet verification</dt><dd>Both roles were tested with local Testnet signing. Live wallet-extension signing remains unverified.</dd></div>
+          <div><dt>Wallet verification</dt><dd>Both roles signed the same Testnet payout in Varial. <a href={paidReceipt}>Open the verified receipt</a>.</dd></div>
           <div><dt>Receipt history</dt><dd>The viewer searches up to 200 recent operations per source account for transaction links. Older links can be missing even while the payout record is available.</dd></div>
         </dl>
         <div className="support-callout">

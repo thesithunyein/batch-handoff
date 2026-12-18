@@ -3,13 +3,16 @@
 # Batch Handoff
 
 [![Linux and macOS builds and unit tests](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml)
+[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-18254a?logo=stellar&logoColor=white)](https://batch-handoff.vercel.app/?batch=5115447304648815714)
+[![License MIT](https://img.shields.io/badge/License-MIT-19725d)](LICENSE)
+[![Security policy](docs/assets/security-shield.svg)](SECURITY.md)
 
 Small agencies often need a bookkeeper to pay contractors without giving them the company wallet. With Batch Handoff, an owner approves and escrows up to five exact Stellar payments. The bookkeeper releases them together with a delegated signature. They cannot change recipients, redirect funds or pay the same batch twice. If any transfer fails, the whole payout rolls back.
 
 ## For judges
 
 - **Open a paid receipt.** The owner funded payout `5115447304648815714` in Varial. The bookkeeper sent 2, 3 and 4 test USDC through the smart account. [Live Varial receipt](https://batch-handoff.vercel.app/?batch=5115447304648815714)
-- **Run the full flow.** From a clean clone with Node 24 LTS or Node 22 LTS (22.12+), run `npm run demo:fresh`. Open the printed URL and choose **Approve and lock funds**, then **Send payments**. [Setup and expected output](#run-in-one-command)
+- **Run the full flow.** From a clean clone with Node 24 LTS or Node 22 LTS (22.12+), run `npm run demo:fresh`. Open the printed URL and choose **Approve and lock funds**, then **Send payments**. [Setup and expected output](#how-to-run)
 - **Verify the ledger.** Start with the [payout contract](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B), [Varial funding transaction](https://stellar.expert/explorer/testnet/tx/4e7dd0f238caf083a9d366d115f995a99e1c9dcafd62549f223ff83af90e718c) and [Varial execution transaction](https://stellar.expert/explorer/testnet/tx/13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890). The [evidence table](#circle-usdc-evidence) includes separate submitted transactions for duplicate rejection and atomic rollback.
 
 [Receipt Help](https://batch-handoff.vercel.app/help/) · [Developer Docs](https://batch-handoff.vercel.app/docs/)
@@ -26,13 +29,23 @@ The intended team is a small agency that already pays contractors in USDC and ne
 
 Batch Handoff uses Stellar to lock the exact payout, lets the delegate release it once, and gives the bookkeeper a way to compare the original spreadsheet with the payment record. The first pilot would test a recurring payout of up to five contractors who already have Stellar wallets set up for USDC. That pilot is pending.
 
-## Run in one command
+## Problem
+
+An agency owner can approve a contractor CSV, but that approval lives outside the wallet. The bookkeeper still needs a way to send the payments, and the team must reconcile the approved list against what landed.
+
+On Stellar, delegated authorization lets the bookkeeper sign for the payout contract while the owner keeps control of funding and refunds. Soroban enforces the approved recipients and amounts, moves all payments together, and exposes the outcome through a receipt anyone can check. [Verified Varial payout](https://batch-handoff.vercel.app/?batch=5115447304648815714)
+
+<a name="run-in-one-command"></a>
+
+## How to run
 
 From a clean clone on **macOS, Linux or Windows**, use Node **24 LTS** (or 22 LTS from 22.12), npm, a browser and an internet connection. No Stellar CLI, Rust, wallet extension, API key or author credentials are required.
 
 ```sh
 npm run demo:fresh
 ```
+
+The command requires no environment variables. For the separately configured local signer, the developer guide lists the variable names and how to keep their values local. [Optional developer setup](docs/development.md#signing-boundary)
 
 Allow a few minutes on first launch. Open [the local workspace](http://127.0.0.1:4173) if the browser does not open automatically. The local workspace uses **Test USD**, a self-issued Stellar Testnet asset with no monetary value. The published receipts use Circle Testnet USDC.
 
@@ -65,13 +78,35 @@ The first run installs locked packages. Friendbot funds a local issuer, which cr
 
 ```mermaid
 flowchart LR
-  O[Owner] -->|Approve and fund or cancel| B[Batch contract]
-  S[Smart account] -->|Authorize execute| B
-  K[Bookkeeper delegated signer] -->|Sign authorization| S
-  B -->|Atomic payout| R[Recipients]
+  subgraph WS["Local wallet workspace"]
+    O["Owner · Varial"]
+    K["Bookkeeper · Varial"]
+  end
+  subgraph ST["Stellar Testnet"]
+    S["OpenZeppelin smart account<br/>CallContract rule"]
+    B["Soroban batch contract<br/>Owner and operator checks"]
+    P["Persistent payout record<br/>Recipients, amounts, expiry, status"]
+    T["Circle Testnet USDC<br/>Escrow and atomic transfers"]
+    R["Recipient wallets"]
+    H["Horizon transaction history"]
+  end
+  subgraph V["Public Vercel viewer"]
+    W["Read-only receipt and CSV comparison"]
+  end
+  O -->|"Sign approval or refund"| B
+  K -->|"Sign delegated authorization"| S
+  K -->|"Sign and submit execute by ID"| B
+  S -->|"Authorize batch contract"| B
+  B -->|"Read and write approved payout"| P
+  B -->|"Fund, pay, or refund"| T
+  T -->|"Pay every recipient together"| R
+  W -.->|"Read payout via RPC"| B
+  W -.->|"Read transaction links"| H
 ```
 
 OpenZeppelin 0.8.0's [CallContract rule](https://github.com/OpenZeppelin/stellar-contracts/blob/ddc327eb92d63709436da3a8455f641c2d5476c5/packages/accounts/src/smart_account/storage.rs#L318-L350) matches an address. It does not restrict individual functions. The [batch contract](contracts/batch/src/lib.rs) therefore requires the owner’s G-address for funding and refunds and the smart account for execution. The bookkeeper supplies only a batch ID. The contract loads the approved amounts from persistent storage. Expiry prevents execution while preserving the owner's refund.
+
+The wallet asks for two bookkeeper signatures. The first authorizes the smart-account call for the payout. The second signs the Stellar transaction that carries that authorization. Successful execution pays all recipients and marks the payout Executed in one transaction. If a transfer fails, escrow stays funded and all attempted payments roll back. [Verified execution](https://stellar.expert/explorer/testnet/tx/13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890) · [Submitted rollback](https://stellar.expert/explorer/testnet/tx/c6d23f286aefa5ec3da87eafc793ba325368f55df485aa41724c47ac9ef1aab4)
 
 ## Read-only receipts
 
@@ -90,3 +125,7 @@ Try the comparison on the [Varial receipt](https://batch-handoff.vercel.app/?bat
 - Each team deploys its own contract (one owner per deployment). Multi-team support is on the roadmap.
 
 See the [developer guide](docs/development.md) for the original deployment, CSV format, pinned tools and additional proof scripts.
+
+## Project policies
+
+The original project code and documentation are released under the [MIT license](LICENSE). Third-party dependencies and marks retain their own terms. See the [security policy](SECURITY.md) for private reporting and the [code of conduct](CODE_OF_CONDUCT.md) for project participation.
