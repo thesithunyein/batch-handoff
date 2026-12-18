@@ -14,6 +14,7 @@ import { ViewerHeader } from './ViewerHeader'
 import { ViewerFooter } from './ViewerFooter'
 import { ReceiptIllustration } from './ReceiptIllustration'
 import { ComparePayments } from '../src/ComparePayments'
+import edgeText from './edge-text.svg?no-inline'
 
 const initial = new URLSearchParams(location.search).get('batch') ?? ''
 
@@ -175,6 +176,12 @@ function App() {
       <ViewerHeader page="receipts" />
 
       <main id="main-content" className={'wrap receipt-main' + (showIntro ? ' receipt-main-landing' : '')} tabIndex={-1}>
+        {showIntro && (
+          <div className="landing-side-notes" aria-hidden="true">
+            <img src={edgeText} width="20" height="380" alt="" />
+            <img src={edgeText} width="20" height="380" alt="" />
+          </div>
+        )}
         <section className={'receipt-lookup' + (showIntro ? ' receipt-landing' : '')} aria-labelledby="lookup-title">
           {showIntro ? (
             <div className="landing-copy">

@@ -1,5 +1,6 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { List } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '../src/style.css'
 import './viewer.css'
@@ -13,9 +14,12 @@ const page = document.body.dataset.page === 'docs' ? 'docs' : 'help'
 const sections = page === 'docs' ? docsSections : helpSections
 
 function Support() {
+  const [activeSection, setActiveSection] = useState(window.location.hash.slice(1))
   useEffect(() => {
     function openAnchor() {
-      const target = document.getElementById(window.location.hash.slice(1))
+      const id = window.location.hash.slice(1)
+      setActiveSection(id)
+      const target = document.getElementById(id)
       if (!target) return
       if (target instanceof HTMLDetailsElement) target.open = true
       target.scrollIntoView({ block: 'start' })
@@ -33,9 +37,11 @@ function Support() {
         <Hero />
         <div className="support-layout">
           <nav className="support-index" aria-label="On this page">
-            <p>On this page</p>
+            <p><List aria-hidden="true" /> On this page</p>
             <ul>
-              {sections.map(([id, label]) => <li key={id}><a href={'#' + id}>{label}</a></li>)}
+              {sections.map(([id, label]) => (
+                <li key={id}><a href={'#' + id} aria-current={activeSection === id ? 'location' : undefined}>{label}</a></li>
+              ))}
             </ul>
           </nav>
           <div className="support-content"><Content /></div>

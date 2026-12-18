@@ -1,3 +1,5 @@
+<p align="center"><img src="public/viewer-icon.svg" width="88" height="88" alt="Batch Handoff logo"></p>
+
 # Batch Handoff
 
 [![Linux and macOS builds and unit tests](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml)

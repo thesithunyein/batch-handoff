@@ -1,13 +1,14 @@
-.support-main { padding-block: 40px 72px; }
+.support-main { max-width: 1040px; padding-block: clamp(32px, 5vw, 60px) 72px; }
 .support-hero {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(248px, 310px);
-  align-items: end;
+  align-items: center;
   gap: 24px 40px;
   padding: clamp(24px, 4.2vw, 48px);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--accent-wash);
+  background: var(--surface);
+  box-shadow: var(--panel-shadow);
 }
 .support-hero-icon {
   display: grid;
@@ -15,19 +16,19 @@
   width: 44px;
   height: 44px;
   margin-bottom: 20px;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: 12px;
-  background: var(--surface);
+  background: var(--accent-wash);
   color: var(--icon-ink);
 }
 .support-hero-icon svg { width: 22px; height: 22px; }
 .support-hero h1 { font-size: clamp(33px, 4.8vw, 60px); }
 .support-lead { max-width: 42ch; margin-top: 12px; color: var(--muted); font-size: 16px; }
 .support-hero-action {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--surface);
+  padding: clamp(16px, 2.6vw, 24px);
+  border: 1px solid #dbe4fc;
+  border-radius: 16px;
+  background: #f5f7ff;
 }
 .support-hero-action > div { display: flex; gap: 8px; align-items: center; }
 .support-hero-action > div svg, .support-detail-grid h3 svg { color: var(--icon-ink); }
@@ -36,21 +37,22 @@
   min-height: 40px;
   margin-top: 12px;
   padding: 6px 12px;
-  border-radius: var(--control-radius);
+  border-radius: 999px;
   background: var(--accent);
   color: white;
   font-size: 13px;
   font-weight: 600;
 }
 .support-action:hover { background: var(--accent-hover); color: white; }
-.support-layout { display: grid; grid-template-columns: 216px minmax(0, 1fr); align-items: start; gap: clamp(24px, 5vw, 64px); margin-top: 36px; }
-.support-index { position: sticky; top: 20px; padding: 4px 16px 4px 0; border-inline-end: 1px solid var(--line); }
-.support-index p { margin: 0 8px 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.support-layout { display: grid; grid-template-columns: minmax(172px, 204px) minmax(0, 1fr); align-items: start; gap: clamp(24px, 4vw, 48px); margin-top: 32px; }
+.support-index { position: sticky; top: 20px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); box-shadow: var(--panel-shadow); }
+.support-index p { display: flex; align-items: center; gap: 8px; margin: 4px 8px 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.support-index p svg { width: 14px; height: 14px; color: var(--icon-ink); }
 .support-index ul { display: grid; gap: 2px; padding: 0; margin: 0; list-style: none; }
-.support-index a { min-height: 40px; padding: 5px 8px; border-radius: var(--control-radius); color: var(--ink); }
-.support-index a:hover, .support-index a:focus-visible { background: var(--accent-wash); color: var(--accent-hover); }
+.support-index a { display: flex; min-height: 40px; padding: 5px 8px; border-radius: 9px; color: var(--ink); }
+.support-index a:hover, .support-index a:focus-visible, .support-index a[aria-current] { background: var(--accent-wash); color: var(--accent-hover); }
 .support-content { min-width: 0; }
-.support-section { padding: 0 0 36px; margin-bottom: 32px; border-bottom: 1px solid var(--line); }
+.support-section { padding: 4px 0 32px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
 .support-section:last-child { padding-bottom: 0; margin-bottom: 0; border-bottom: 0; }
 .support-section h2 { font-size: clamp(22px, 3.5vw, 28px); line-height: 1.2; letter-spacing: -.03em; }
 .support-section :is(h2, summary), .support-faq details { scroll-margin-top: 24px; }
@@ -123,10 +125,9 @@
 .support-callout .support-link { margin: 0 0 0 auto; }
 @media (max-width: 840px) {
   .support-layout { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
-  .support-index { position: static; padding: 0 0 12px; border: 0; border-bottom: 1px solid var(--line); }
-  .support-index p { margin-inline-start: 0; }
-  .support-index ul { display: flex; flex-wrap: wrap; gap: 4px 8px; }
-  .support-index a { background: var(--surface); border: 1px solid var(--line); }
+  .support-index { position: static; }
+  .support-index ul { display: flex; flex-wrap: wrap; gap: 6px; }
+  .support-index a { min-height: 36px; padding-inline: 10px; border-radius: 999px; background: var(--wash); font-size: 13px; }
 }
 @media (max-width: 600px) {
   .support-main { padding-block: 20px 48px; }
