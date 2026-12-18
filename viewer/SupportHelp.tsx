@@ -12,7 +12,7 @@ export const helpSections = [
 const questions = [
   ['find-your-id', 'Where do I find my payout ID?', 'Look in your payment confirmation or ask the sender. The payout ID is a number. You can also ask for the full receipt link.'],
   ['wallet', 'Do I need a wallet or an account?', 'No. Anyone with the receipt link or payout ID can look it up. The receipt page cannot send payments.'],
-  ['payment-status', 'Does the deadline tell me when I was paid?', 'The deadline is the last time the bookkeeper could send the payout. For the time it was actually sent, open the Payment link under Payment activity.'],
+  ['payment-status', 'Does the deadline tell me when I was paid?', 'The deadline is the last time the bookkeeper could send the payout. Paid on uses the successful payment transaction. If its date is unavailable, use the Payment link when shown or ask the sender for the transaction link.'],
   ['test-payments', 'Is this real money?', 'No. The public viewer shows test USDC on Stellar’s test network. These funds have no monetary value.'],
   ['missing-receipt', 'What if the receipt is missing?', 'Check that you copied the full link or number. Ask the sender whether the payout used the public test USDC deployment. Payouts from a private local setup are visible in that local app.'],
   ['missing-history', 'Why is a transaction link missing?', 'The payment status comes from Stellar. The transaction list uses recent activity and can be incomplete. Try again later or ask the sender for the original transaction link.'],

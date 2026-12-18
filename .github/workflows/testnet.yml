@@ -41,4 +41,4 @@ jobs:
             return 1
           }
           retry npm run demo:fresh -- --setup-only
-          retry npm run test:judge
+          retry npm run test:testnet-payout

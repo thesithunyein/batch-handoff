@@ -6,10 +6,10 @@ import {
   Keypair,
 } from '@stellar/stellar-sdk'
 import { Client, networks } from '../bindings/batch/src/index.ts'
-import wallet from '../day2.json' with { type: 'json' }
+import wallet from '../docs/proof/delegation-deployment.json' with { type: 'json' }
 import pins from '../stellar-toolchain.json' with { type: 'json' }
 
-import deployment from '../day3.json' with { type: 'json' }
+import deployment from '../docs/proof/payout-deployment.json' with { type: 'json' }
 export const fresh: {
   owner: string
   bookkeeper: string
@@ -25,6 +25,7 @@ export const contract = fresh?.batch ?? networks.testnet.contractId
 export const operator = fresh?.account ?? deployment.account
 export const rule = fresh?.rule ?? deployment.rule
 export const currency = fresh ? 'DEMO' : 'USDC'
+const assetLabel = fresh ? 'Test USD' : currency
 export const networkPassphrase = Networks.TESTNET
 const issuer =
   fresh?.issuer ?? 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5'
@@ -113,18 +114,18 @@ export async function validate(rows: Payment[]): Promise<Report> {
             return (
               label +
               ' cannot receive ' +
-              currency +
+              assetLabel +
               '. Ask them to add a ' +
-              currency +
+              assetLabel +
               ' trustline.'
             )
           if (!l.is_authorized)
-            return label + ' has an unauthorized ' + currency + ' trustline.'
+            return label + ' has an unauthorized ' + assetLabel + ' trustline.'
           if (
             units(l.limit) - units(l.balance) - units(l.buying_liabilities) <
             amounts.get(address)!
           )
-            return label + ' needs a higher ' + currency + ' trustline limit.'
+            return label + ' needs a higher ' + assetLabel + ' trustline limit.'
           return ''
         } catch (e) {
           return label + ' · ' + (e as Error).message

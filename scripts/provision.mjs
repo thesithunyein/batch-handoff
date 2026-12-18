@@ -12,7 +12,7 @@ import {
   scValToNative,
 } from '@stellar/stellar-sdk'
 import pins from '../stellar-toolchain.json' with { type: 'json' }
-import frozen from '../day3.json' with { type: 'json' }
+import frozen from '../docs/proof/payout-deployment.json' with { type: 'json' }
 
 export async function provision() {
   const file = '.judge.local.json'

@@ -5,8 +5,8 @@ import pins from '../stellar-toolchain.json' with { type: 'json' };
 import { server, read, simulate, submit, bookkeeper, delegated, digest, call, signedCall } from './stellar.mjs';
 
 const local = existsSync('day2.local.json');
-const wallet = JSON.parse(readFileSync(local ? 'day2.local.json' : 'day2.json'));
-const path = local ? 'day3.local.json' : 'day3.json';
+const wallet = JSON.parse(readFileSync(local ? 'day2.local.json' : 'docs/proof/delegation-deployment.json'));
+const path = local ? 'day3.local.json' : 'docs/proof/payout-deployment.json';
 const state = existsSync(path) ? JSON.parse(readFileSync(path)) : { account: wallet.account };
 const save = () => writeFileSync(path, JSON.stringify(state, null, 2) + '\n');
 const owner = Keypair.fromSecret(process.env.OWNER_SECRET);

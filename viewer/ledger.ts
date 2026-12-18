@@ -4,8 +4,8 @@ import {
   scValToNative,
   xdr,
 } from '@stellar/stellar-sdk/base'
-import { batch } from '../day3.json'
-import { owner, bookkeeper } from '../day2.json'
+import { batch } from '../docs/proof/payout-deployment.json'
+import { owner, bookkeeper } from '../docs/proof/delegation-deployment.json'
 import { rpc } from '../stellar-toolchain.json'
 
 export const contract = batch
@@ -170,5 +170,20 @@ export async function history(id: string) {
   return {
     links: Array.from(new Map(links.map((t) => [t.hash, t])).values()),
     partial: results.some((r) => r.status === 'rejected'),
+  }
+}
+
+export async function executionTime(hash: string): Promise<string | null> {
+  try {
+    const response = await fetch('https://horizon-testnet.stellar.org/transactions/' + hash, {
+      signal: AbortSignal.timeout(10000),
+    })
+    if (!response.ok) return null
+    const transaction = await response.json()
+    if (transaction.hash !== hash || transaction.successful !== true ||
+        typeof transaction.created_at !== 'string' || !Number.isFinite(Date.parse(transaction.created_at))) return null
+    return transaction.created_at
+  } catch {
+    return null
   }
 }

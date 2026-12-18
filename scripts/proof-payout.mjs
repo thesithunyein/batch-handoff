@@ -4,7 +4,7 @@ import { existsSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { Address, Keypair, nativeToScVal, scValToNative, xdr } from '@stellar/stellar-sdk';
 import pins from '../stellar-toolchain.json' with { type: 'json' };
 import { parseEnv } from 'node:util';
-import frozen from '../day3.json' with { type: 'json' };
+import frozen from '../docs/proof/payout-deployment.json' with { type: 'json' };
 
 const judge = process.argv.includes('--judge');
 const keys = judge ? parseEnv(readFileSync('.env.judge', 'utf8')) : process.env;
@@ -17,9 +17,9 @@ const { server, read, simulate, submit, bookkeeper, digest, call, signedCall } =
 const owner = Keypair.fromSecret(keys.OWNER_SECRET);
 const local = existsSync('day2.local.json');
 const state = judge ? { ...JSON.parse(readFileSync('.judge.local.json')), wasmHash: frozen.wasmHash }
-  : JSON.parse(readFileSync(local ? 'day3.local.json' : 'day3.json'));
+  : local ? JSON.parse(readFileSync('day3.local.json')) : frozen;
 const wallet = judge ? { owner: owner.publicKey(), bookkeeper: bookkeeper.publicKey(), account: state.account }
-  : JSON.parse(readFileSync(local ? 'day2.local.json' : 'day2.json'));
+  : JSON.parse(readFileSync(local ? 'day2.local.json' : 'docs/proof/delegation-deployment.json'));
 const token = judge ? state.token : pins.usdcSac;
 if (judge) assert.notEqual(state.batch, frozen.batch);
 const address = id => Address.fromString(id).toScVal();

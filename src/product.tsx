@@ -50,7 +50,7 @@ export function ErrorNotice({ error }: { error: string }) {
   if (recipient && /trustline/i.test(error)) {
     message = recipient + ' can’t receive USD yet.'
     help = /higher|limit/i.test(error) ? 'Ask them to check their receiving limit.'
-      : /DEMO/i.test(error) ? 'Ask them to enable Test USD.' : 'Ask them to add USDC to their wallet.'
+      : /Test USD/i.test(error) ? 'Ask them to enable Test USD.' : 'Ask them to add USDC to their wallet.'
   } else if (recipient && /address/i.test(error)) message = recipient + ' needs a valid wallet address.'
   else if (recipient && /amount/i.test(error)) message = recipient + ' needs a valid amount.'
   else if (/future expiry|choose.*date/i.test(error)) message = 'Choose a future date.'
@@ -60,5 +60,5 @@ export function ErrorNotice({ error }: { error: string }) {
   else if (/confirmation|before retrying/i.test(error)) message = 'Check the payout status before retrying.'
   else if (/wallet|varial/i.test(error)) message = /declined|did not sign/i.test(error) ? 'Wallet approval declined.' : 'Check your wallet and try again.'
   else if (/CSV|rows|columns/i.test(error)) message = 'Check your file against the sample.'
-  return <div className="notice"><div role="alert"><strong>{message}</strong>{help&&<p>{help}</p>}</div><Details lines={[error.replace(/\bDEMO\b/gi, 'Test USD').replace(/\b(?:hackathon|judge|sandbox|ai|probe)\b/gi, '[hidden]')]}/></div>
+  return <div className="notice"><div role="alert"><strong>{message}</strong>{help&&<p>{help}</p>}</div><Details lines={[error]}/></div>
 }

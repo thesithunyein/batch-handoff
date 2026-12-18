@@ -6,7 +6,7 @@ const server = new Horizon.Server('https://horizon-testnet.stellar.org');
 const usdc = new Asset('USDC', 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5');
 const networkPassphrase = Networks.TESTNET;
 const roles = ['OWNER', 'BOOKKEEPER', 'RECIPIENT_1', 'RECIPIENT_2', 'RECIPIENT_3'];
-const csv = 'sample.csv';
+const localCsv = 'samples/payout.local.csv';
 
 async function loadAccount(address) {
   for (let attempt = 1; ; attempt++) {
@@ -46,7 +46,8 @@ async function main() {
   console.log('Faucet destination', addresses[0]);
   const rows = addresses.slice(2).map((address, i) => address + ',' + (i + 2));
   const sample = ['address,amount', ...rows, ''].join('\n');
-  if (mode === 'setup') writeFileSync(csv, sample);
+  if (mode === 'setup') writeFileSync(localCsv, sample);
+  const csv = [localCsv, 'sample.csv', 'samples/payout.csv'].find(file => existsSync(file));
   if (readFileSync(csv, 'utf8').replaceAll('\r', '') !== sample) throw Error('CSV mismatch. Run setup.');
   let owner;
   for (const [i, address] of addresses.entries()) {

@@ -41,6 +41,8 @@ The first run installs locked packages. Friendbot funds a local issuer, which cr
 
 [Full evidence and diagnostics](docs/evidence.md) · [Signed failure receipts](docs/day4-receipts.json) · [Read-only viewer screenshot](docs/screenshots/viewer.png)
 
+[Deployment records](docs/proof/) · [Reproduce the proofs](docs/development.md#how-to-run-the-payout)
+
 | Testnet proof | Contract ID or transaction hash |
 | --- | --- |
 | Batch contract | [`CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B`](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B) |
@@ -73,9 +75,10 @@ Try the comparison on the [published receipt](https://batch-handoff.vercel.app/?
 
 ## Verification and limitations
 
-- **CI** runs Rust unit tests, TypeScript checks and both builds on Ubuntu and macOS. The badge tracks this workflow. The separate [Testnet payout workflow](https://github.com/thesithunyein/batch-handoff/actions/workflows/testnet.yml) runs daily at 03:23 UTC and on demand. It provisions isolated accounts, pays 9 DEMO and verifies that a duplicate simulation leaves balances unchanged. Testnet commands retry up to three times before the workflow reports failure.
+- **CI** runs Rust unit tests, TypeScript checks and both builds on Ubuntu and macOS. The badge tracks this workflow. The separate [Testnet payout workflow](https://github.com/thesithunyein/batch-handoff/actions/workflows/testnet.yml) runs daily at 03:23 UTC and on demand. It provisions isolated accounts and runs `npm run test:testnet-payout` to pay 9 DEMO and verifies that a duplicate simulation leaves balances unchanged. Testnet commands retry up to three times before the workflow reports failure.
 - **Network** — Friendbot, Horizon, RPC and both pinned WASMs must be available. Retry interrupted setup with the same command. A Testnet reset can invalidate IDs or require the WASMs to be uploaded again. If confirmation is interrupted, reopen the ID and use **Refresh status** before retrying.
 - **Signing** — Both roles were browser-tested with local Testnet keys. The Varial extension integration is implemented. Live wallet signatures, including delegated authorization, remain unverified. The demo signer is for a trusted local machine.
 - **Evidence** — The interactive repeat stops in simulation. The linked Day 4 failures were signed and included in ledgers. The viewer reads the published USDC deployment only and searches the latest 200 operations per owner and bookkeeper account for links. It cannot look up isolated DEMO batches. Names are display-only and recent IDs are browser-local.
+- Each team deploys its own contract (one owner per deployment). Multi-team support is on the roadmap.
 
 See the [developer guide](docs/development.md) for the original deployment, CSV format, pinned tools and additional proof scripts.

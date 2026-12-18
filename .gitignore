@@ -4,6 +4,7 @@
 .tools-transfer.json
 day2.local.json
 day3.local.json
+samples/payout.local.csv
 .day3-run.json
 test_snapshots/
 node_modules/

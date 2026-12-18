@@ -5,7 +5,7 @@ import { server, read, simulate, submit, bookkeeper, delegated, digest, call, si
 
 const owner = Keypair.fromSecret(process.env.OWNER_SECRET);
 const fresh = process.argv.includes('--fresh');
-const path = fresh || existsSync('day2.local.json') ? 'day2.local.json' : 'day2.json';
+const path = fresh || existsSync('day2.local.json') ? 'day2.local.json' : 'docs/proof/delegation-deployment.json';
 if (fresh && existsSync(path)) throw Error('Local deployment already exists. Resume without --fresh.');
 const state = existsSync(path) ? JSON.parse(readFileSync(path)) : {
   owner: owner.publicKey(), bookkeeper: bookkeeper.publicKey()

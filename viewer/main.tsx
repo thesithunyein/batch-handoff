@@ -9,7 +9,7 @@ import './viewer.css'
 import {
   CopyText, Details, TxLink, UsdcBadge,
 } from '../src/product'
-import { contract, explorer, history as transactions, receipt, walletBalances } from './ledger'
+import { contract, executionTime, explorer, history as transactions, receipt, walletBalances } from './ledger'
 import { ViewerHeader } from './ViewerHeader'
 import { ViewerFooter } from './ViewerFooter'
 import { ReceiptIllustration } from './ReceiptIllustration'
@@ -79,6 +79,7 @@ function App() {
   const [data, setData] = useState<Awaited<ReturnType<typeof receipt>>>()
   const [links, setLinks] = useState<Awaited<ReturnType<typeof transactions>>>()
   const [balances, setBalances] = useState<Awaited<ReturnType<typeof walletBalances>>>()
+  const [paidAt, setPaidAt] = useState<string | null>()
   const [error, setError] = useState<LookupError>()
   const [loading, setLoading] = useState(false)
   const [shareStatus, setShareStatus] = useState('')
@@ -89,6 +90,7 @@ function App() {
     setData(undefined)
     setLinks(undefined)
     setBalances(undefined)
+    setPaidAt(undefined)
     setShareStatus('')
     setLoading(false)
     const n = payoutId(raw)
@@ -113,7 +115,13 @@ function App() {
         if (request.current === seq) setBalances(result)
       })
       const result = await transactions(n)
-      if (request.current === seq) setLinks(result)
+      if (request.current !== seq) return
+      setLinks(result)
+      if (batch.status === 'Executed') {
+        const execution = result.links.find(tx => tx.label === 'Execution' && tx.success)
+        const timestamp = execution ? await executionTime(execution.hash) : null
+        if (request.current === seq) setPaidAt(timestamp)
+      }
     } catch (e) {
       if (request.current === seq) {
         const details = (e as Error).message
@@ -197,7 +205,10 @@ function App() {
               </button>
             </div>
             {showIntro ? (
-              <p id="lookup-note" className="lookup-note">No wallet or account needed.</p>
+              <div className="lookup-note">
+                <span id="lookup-note">No wallet or account needed.</span>
+                <a href="/?batch=14790385164248516495">See an example receipt</a>
+              </div>
             ) : (
               <p id="lookup-help" className="lookup-help">
                 <a href="/help/#find-your-id">Where do I find my payout ID?</a>
@@ -246,8 +257,14 @@ function App() {
                   <dd>{data.rows.length}</dd>
                 </div>
                 <div>
-                  <dt>{data.status === 'Pending' ? 'Send by' : 'Deadline'}</dt>
-                  <dd>{new Date(data.expiry).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</dd>
+                  <dt>{data.status === 'Executed' ? 'Paid on' : 'Deadline'}</dt>
+                  <dd>
+                    {data.status === 'Executed'
+                      ? paidAt
+                        ? <time dateTime={paidAt}>{new Date(paidAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}</time>
+                        : paidAt === null ? 'Date unavailable' : 'Checking…'
+                      : new Date(data.expiry).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
+                  </dd>
                 </div>
               </dl>
               <div className="payout-explanation">

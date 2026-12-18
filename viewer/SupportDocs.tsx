@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { ArrowRight, ArrowUpRight, Braces, Check, Code2, Copy, LockKeyhole, Send, ShieldCheck } from 'lucide-react'
 import { CopyText } from '../src/product'
-import { batch, account } from '../day3.json'
+import { batch, account } from '../docs/proof/payout-deployment.json'
 import { usdcSac } from '../stellar-toolchain.json'
 
 const repo = 'https://github.com/thesithunyein/batch-handoff'

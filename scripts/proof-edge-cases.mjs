@@ -8,9 +8,9 @@ import { server, bookkeeper, call, delegatedEntries, digest, networkPassphrase, 
 
 const owner = Keypair.fromSecret(process.env.OWNER_SECRET);
 const stranger = Keypair.random();
-const config = day => JSON.parse(readFileSync(day + (existsSync('day2.local.json') ? '.local' : '') + '.json'));
-const { batch, account, rule, wasmHash } = config('day3');
-const wallet = config('day2');
+const local = existsSync('day2.local.json');
+const { batch, account, rule, wasmHash } = JSON.parse(readFileSync(local ? 'day3.local.json' : 'docs/proof/payout-deployment.json'));
+const wallet = JSON.parse(readFileSync(local ? 'day2.local.json' : 'docs/proof/delegation-deployment.json'));
 const usdc = new Asset('USDC', 'GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5');
 const recipients = readFileSync('samples/payout.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(row => row.split(',')[0]);
 const ids = [owner.publicKey(), batch, ...recipients];

@@ -25,7 +25,7 @@ export const demoSigner: Plugin = {
       throw Error('Incorrect Testnet bookkeeper.')
     const pending = new Map<string, Prepared>()
     if (key.publicKey() !== owner)
-      throw Error('Demo key does not match the deployed owner.')
+      throw Error('Local signing key does not match the deployed owner.')
     let signing = false
     server.middlewares.use(async (req, res, next) => {
       res.setHeader('X-Frame-Options', 'DENY')

@@ -4,7 +4,7 @@ import pins from '../stellar-toolchain.json' with { type: 'json' };
 import { existsSync, readFileSync } from 'node:fs';
 import { server, read, simulate, submit, bookkeeper, digest, call, signedCall } from './stellar.mjs';
 
-const state = JSON.parse(readFileSync(existsSync('day2.local.json') ? 'day2.local.json' : 'day2.json'));
+const state = JSON.parse(readFileSync(existsSync('day2.local.json') ? 'day2.local.json' : 'docs/proof/delegation-deployment.json'));
 assert.equal(bookkeeper.publicKey(), state.bookkeeper, 'Use the deployment matching your testnet keys');
 assert.notEqual(state.owner, state.bookkeeper);
 assert.notEqual(state.allowed, state.outside);

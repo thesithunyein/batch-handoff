@@ -222,7 +222,9 @@
 .receipt-app a:is(:hover, :focus-visible, :active, :visited) { text-decoration: none; }
 .lookup-help a { color: var(--icon-ink); }
 .lookup-help a:hover { color: var(--ink); }
-.lookup-note { margin-top: 12px; color: var(--muted); font-size: 12px; }
+.lookup-note { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.lookup-note a { min-height: 40px; color: var(--icon-ink); }
+.lookup-note a:hover { color: var(--ink); }
 .recipient-split { display: grid; gap: 8px; padding: 0 16px 16px; }
 .recipient-split p { color: var(--muted); font-size: 12px; font-weight: 500; }
 .split-bar { display: block; width: 100%; height: 12px; border-radius: 5px; overflow: hidden; }
