@@ -9,7 +9,7 @@ import './viewer.css'
 import {
   CopyText, Details, TxLink, UsdcBadge,
 } from '../src/product'
-import { contract, history as transactions, receipt } from './ledger'
+import { contract, explorer, history as transactions, receipt } from './ledger'
 import { ViewerHeader } from './ViewerHeader'
 import { ViewerFooter } from './ViewerFooter'
 import { ReceiptIllustration } from './ReceiptIllustration'
@@ -270,7 +270,10 @@ function App() {
                         <span className={'recipient-dot split-color-' + (i % 5)} aria-hidden="true" />
                         <span className="recipient-label">
                           <strong>Recipient {i + 1}</strong>
-                          <CopyText value={address} label="payment address" />
+                          <span className="recipient-address">
+                            <CopyText value={address} label="payment address" />
+                            <a href={explorer + 'account/' + address} aria-label={'View current balance for recipient ' + (i + 1)} target="_blank" rel="noreferrer">Balance</a>
+                          </span>
                         </span>
                       </span></td>
                       <td className="recipient-amount">{amount(n)} <span>USDC</span></td>
@@ -306,16 +309,19 @@ function App() {
                 {data.status === 'Executed' && (
                   <ComparePayments key={data.id} payments={data.rows.map(([address, n]) => ({ address, amount: exact(n) }))} asset="USDC" />
                 )}
+                <details className="receipt-network">
+                  <summary>
+                    <span>Network details</span>
+                    <span className="receipt-network-name">Stellar Testnet</span>
+                  </summary>
+                  <dl>
+                    <div><dt>Payout ID</dt><dd><CopyText value={data.id} label="payout ID" /></dd></div>
+                    <div><dt>Payout contract</dt><dd><CopyText value={contract} label="payout contract ID" /></dd></div>
+                    <div><dt>Ledger checked</dt><dd>{data.ledger.toLocaleString()}</dd></div>
+                  </dl>
+                </details>
               </section>
             </div>
-
-            <footer className="receipt-provenance">
-              <div>Verified on Stellar’s test network</div>
-              <Details lines={[
-                'Payout ID: ' + data.id, 'Contract: ' + contract, 'Ledger: ' + data.ledger,
-                ...data.rows.map(([address]) => address), ...(links?.links.map((tx) => tx.hash) ?? []),
-              ]} />
-            </footer>
           </div>
         )}
       </main>
