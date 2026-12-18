@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
-  ArrowDownToLine, CheckCircle2, Link2, Search, Send, LockKeyhole, ReceiptText,
+  ArrowDownToLine, CheckCircle2, Link2, Search, Send, LockKeyhole, Pause, Play, ReceiptText,
 } from 'lucide-react'
 import '@fontsource-variable/inter'
 import '../src/style.css'
@@ -84,6 +84,7 @@ function App() {
   const [error, setError] = useState<LookupError>()
   const [loading, setLoading] = useState(false)
   const [shareStatus, setShareStatus] = useState('')
+  const [motionPaused, setMotionPaused] = useState(false)
 
   async function load(raw: string, submitted = false) {
     const seq = ++request.current
@@ -177,10 +178,20 @@ function App() {
 
       <main id="main-content" className={'wrap receipt-main' + (showIntro ? ' receipt-main-landing' : '')} tabIndex={-1}>
         {showIntro && (
-          <div className="landing-side-notes" aria-hidden="true">
-            <img src={edgeText} width="20" height="380" alt="" />
-            <img src={edgeText} width="20" height="380" alt="" />
-          </div>
+          <>
+            <div className="landing-side-notes" aria-hidden="true" data-paused={motionPaused}>
+              <img src={edgeText} width="20" height="380" alt="" />
+              <img src={edgeText} width="20" height="380" alt="" />
+            </div>
+            <button
+              type="button"
+              className="landing-motion"
+              aria-label={motionPaused ? 'Resume side text motion' : 'Pause side text motion'}
+              onClick={() => setMotionPaused(!motionPaused)}
+            >
+              {motionPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+            </button>
+          </>
         )}
         <section className={'receipt-lookup' + (showIntro ? ' receipt-landing' : '')} aria-labelledby="lookup-title">
           {showIntro ? (
