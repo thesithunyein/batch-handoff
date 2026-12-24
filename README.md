@@ -7,7 +7,9 @@
 [![License MIT](https://img.shields.io/badge/License-MIT-19725d)](LICENSE)
 [![Security policy](docs/assets/security-shield.svg)](SECURITY.md)
 
-Small agencies often need a bookkeeper to pay contractors without giving them the company wallet. With Batch Handoff, an owner approves and escrows up to five exact Stellar payments. The bookkeeper releases them together with a delegated signature. They cannot change recipients, redirect funds or pay the same batch twice. If any transfer fails, the whole payout rolls back.
+**Exact-batch owner -> operator payouts built on Stellar's 2026 OpenZeppelin 0.8.0 smart-account delegation.**
+
+Batch Handoff connects four tracks from Stellar's '26 Mixtape: **delegated authorization for smart accounts**, **OpenZeppelin Contracts 0.8.0 + Smart Account Kit**, **Varial** (owner funding + bookkeeper execution), and **Circle Testnet USDC** payroll. The owner locks up to five exact recipients and amounts once (`approve_and_fund`). The bookkeeper releases only that exact approved batch (`execute`) or nothing: no redirects, no double-pay, full atomic rollback, owner-only `cancel()` refund on pending/expired batches, and a public wallet-free receipt with local CSV reconciliation.
 
 ## For judges
 
@@ -22,6 +24,13 @@ Small agencies often need a bookkeeper to pay contractors without giving them th
 | 1 · Approve | 2 · Release | 3 · Verify |
 | --- | --- | --- |
 | [![Owner review](docs/screenshots/after-approve-1280.png)](docs/screenshots/after-approve-1280.png) | [![Bookkeeper review](docs/screenshots/after-send-1280.png)](docs/screenshots/after-send-1280.png) | [![Payment receipt](docs/screenshots/after-receipt-1280.png)](docs/screenshots/after-receipt-1280.png) |
+
+## Why this is a 2026 Full Orbit project
+
+- **Exact locked batch, not free-form spending:** Smart-account delegation is hard-scoped to the approved recipient/amount list stored on-chain.
+- **Role-separated handoff without key sharing:** Owners keep the company wallet in Varial while bookkeepers execute with delegated Soroban authorization.
+- **On-chain safety guarantees:** Single-execution lock (`#1` duplicate rejection), full atomic rollback on missing trustlines, and owner-only `cancel(batch_id)` refund for `Pending | Expired` batches.
+- **Audit-ready reconciliation:** Public receipts require no wallet, offer `Download CSV`, and run local in-browser `Compare with your payout file` checks against the approved spreadsheet.
 
 ## Who it fits
 
