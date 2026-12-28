@@ -239,7 +239,7 @@ function App() {
             ))}
           </nav>
           <div className="spacer" />
-          <a className="workspace-help" href="https://batch-handoff.vercel.app/help/#payout-team" target="_blank" rel="noreferrer" aria-label="Payout help (opens in a new tab)">
+          <a className="workspace-help" href="https://batch-handoff.sithunyein.com/help/#payout-team" target="_blank" rel="noreferrer" aria-label="Payout help (opens in a new tab)">
             <CircleHelp aria-hidden="true" /><span>Help</span>
           </a>
           <TestMode />

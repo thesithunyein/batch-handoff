@@ -1,6 +1,6 @@
 # Five-minute workflow test
 
-Ask a small-agency owner or bookkeeper to try the flow with test funds. Start the [local app](../README.md#run-in-one-command) before the session. Keep the [paid receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) available in a separate tab. Ask the participant to think out loud. Give help only after recording where they stopped.
+Ask a small-agency owner or bookkeeper to try the flow with test funds. Start the [local app](../README.md#run-in-one-command) before the session. Keep the [paid receipt](https://batch-handoff.sithunyein.com/?batch=14790385164248516495) available in a separate tab. Ask the participant to think out loud. Give help only after recording where they stopped.
 
 1. **Owner.** Prepare the three contractor payments, then set aside the funds. Explain what the bookkeeper can do next.
 2. **Bookkeeper.** Open the owner's payout, check the recipients and send it. Try sending again and explain what happened.

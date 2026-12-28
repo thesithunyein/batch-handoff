@@ -3,7 +3,7 @@
 # Batch Handoff
 
 [![Linux and macOS builds and unit tests](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/thesithunyein/batch-handoff/actions/workflows/ci.yml)
-[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-18254a?logo=stellar&logoColor=white)](https://batch-handoff.vercel.app/?batch=5115447304648815714)
+[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet-18254a?logo=stellar&logoColor=white)](https://batch-handoff.sithunyein.com/?batch=5115447304648815714)
 [![License MIT](https://img.shields.io/badge/License-MIT-19725d)](LICENSE)
 [![Security policy](docs/assets/security-shield.svg)](SECURITY.md)
 
@@ -13,11 +13,11 @@ Batch Handoff connects four tracks from Stellar's '26 Mixtape: **delegated autho
 
 ## For judges
 
-- **Open a paid receipt.** The owner funded payout `5115447304648815714` in Varial. The bookkeeper sent 2, 3 and 4 test USDC through the smart account. [Live Varial receipt](https://batch-handoff.vercel.app/?batch=5115447304648815714)
+- **Open a paid receipt.** The owner funded payout `5115447304648815714` in Varial. The bookkeeper sent 2, 3 and 4 test USDC through the smart account. [Live Varial receipt](https://batch-handoff.sithunyein.com/?batch=5115447304648815714)
 - **Run the full flow.** From a clean clone with Node 24 LTS or Node 22 LTS (22.12+), run `npm run demo:fresh`. Open the printed URL and choose **Approve and lock funds**, then **Send payments**. [Setup and expected output](#how-to-run)
 - **Verify the ledger.** Start with the [payout contract](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B), [Varial funding transaction](https://stellar.expert/explorer/testnet/tx/4e7dd0f238caf083a9d366d115f995a99e1c9dcafd62549f223ff83af90e718c) and [Varial execution transaction](https://stellar.expert/explorer/testnet/tx/13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890). The [evidence table](#circle-usdc-evidence) includes separate submitted transactions for duplicate rejection and atomic rollback.
 
-[Receipt Help](https://batch-handoff.vercel.app/help/) · [Developer Docs](https://batch-handoff.vercel.app/docs/)
+[Receipt Help](https://batch-handoff.sithunyein.com/help/) · [Developer Docs](https://batch-handoff.sithunyein.com/docs/)
 
 [Receipt home on desktop](docs/screenshots/after-home-1280.png) · [Receipt home on mobile](docs/screenshots/after-home-375.png)
 
@@ -42,7 +42,7 @@ Batch Handoff uses Stellar to lock the exact payout, lets the delegate release i
 
 An agency owner can approve a contractor CSV, but that approval lives outside the wallet. The bookkeeper still needs a way to send the payments, and the team must reconcile the approved list against what landed.
 
-On Stellar, delegated authorization lets the bookkeeper sign for the payout contract while the owner keeps control of funding and refunds. Soroban enforces the approved recipients and amounts, moves all payments together, and exposes the outcome through a receipt anyone can check. [Verified Varial payout](https://batch-handoff.vercel.app/?batch=5115447304648815714)
+On Stellar, delegated authorization lets the bookkeeper sign for the payout contract while the owner keeps control of funding and refunds. Soroban enforces the approved recipients and amounts, moves all payments together, and exposes the outcome through a receipt anyone can check. [Verified Varial payout](https://batch-handoff.sithunyein.com/?batch=5115447304648815714)
 
 <a name="run-in-one-command"></a>
 
@@ -123,7 +123,7 @@ After `npm ci`, run `npm run build:viewer` and `npm run preview:viewer`. Open [t
 
 On a paid receipt, open **Compare with your payout file** and choose the original `name,address,amount` CSV. The comparison checks each address and exact amount, independent of file order, and lists rows found on only one side. The file stays in the browser. The public viewer also offers **Download CSV** with the payment addresses, exact amounts, asset and network. The filename contains the payout ID.
 
-Try the comparison on the [Varial receipt](https://batch-handoff.vercel.app/?batch=5115447304648815714) with the [matching payout file](https://raw.githubusercontent.com/thesithunyein/batch-handoff/main/public/sample.csv). The [earlier paid receipt](https://batch-handoff.vercel.app/?batch=14790385164248516495) documents the original Testnet run. Use the [five-minute workflow test](docs/workflow-test.md) to observe a first-time owner or bookkeeper.
+Try the comparison on the [Varial receipt](https://batch-handoff.sithunyein.com/?batch=5115447304648815714) with the [matching payout file](https://raw.githubusercontent.com/thesithunyein/batch-handoff/main/public/sample.csv). The [earlier paid receipt](https://batch-handoff.sithunyein.com/?batch=14790385164248516495) documents the original Testnet run. Use the [five-minute workflow test](docs/workflow-test.md) to observe a first-time owner or bookkeeper.
 
 ## Verification and limitations
 
