@@ -1,49 +1,52 @@
-{
-  "name": "batch-handoff",
-  "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=22.12"
-  },
-  "scripts": {
-    "demo:fresh": "node scripts/fresh.mjs",
-    "test:testnet-payout": "node scripts/proof-payout.mjs --judge",
-    "test:csv": "node --experimental-strip-types --test tests/payout-csv.test.mjs",
-    "typecheck": "tsc --noEmit",
-    "build:viewer": "tsc --noEmit && vite build --config vite.viewer.ts",
-    "preview:viewer": "vite preview --config vite.viewer.ts --host 127.0.0.1 --port 4174 --strictPort",
-    "dev": "vite --open",
-    "build": "tsc --noEmit && vite build",
-    "demo": "vite build --mode demo && vite preview --mode demo --open",
-    "proof:edge-cases": "node scripts/proof-edge-cases.mjs",
-    "proof:payout": "node scripts/proof-payout.mjs",
-    "deploy:payout": "node scripts/deploy-payout.mjs",
-    "proof:delegation": "node scripts/proof-delegation.mjs",
-    "deploy:delegation": "node scripts/deploy-delegation.mjs",
-    "setup": "node scripts/testnet.mjs setup",
-    "verify": "node scripts/testnet.mjs verify",
-    "transfer": "node scripts/testnet.mjs transfer"
-  },
-  "overrides": {
-    "@stellar/varial-sdk": { "semver": "7.8.6" }
-  },
-  "dependencies": {
-    "@fontsource-variable/inter": "5.3.2",
-    "@stellar/stellar-sdk": "17.5.0",
-    "@stellar/varial-sdk": "7.0.0",
-    "lucide-react": "1.93.0",
-    "papaparse": "5.7.2",
-    "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "smart-account-kit": "0.11.1"
-  },
-  "devDependencies": {
-    "@types/node": "22.20.8",
-    "@types/papaparse": "5.5.3",
-    "@types/react": "19.3.3",
-    "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.3.1",
-    "typescript": "7.0.2",
-    "vite": "8.4.2"
-  }
+﻿{
+    "name":  "batch-handoff",
+    "private":  true,
+    "type":  "module",
+    "engines":  {
+                    "node":  "\u003e=22.12"
+                },
+    "scripts":  {
+                    "demo:fresh":  "node scripts/fresh.mjs",
+                    "test:testnet-payout":  "node scripts/proof-payout.mjs --judge",
+                    "test:csv":  "node --experimental-strip-types --test tests/payout-csv.test.mjs",
+                    "typecheck":  "tsc --noEmit",
+                    "build:viewer":  "tsc --noEmit \u0026\u0026 vite build --config vite.viewer.ts",
+                    "preview:viewer":  "vite preview --config vite.viewer.ts --host 127.0.0.1 --port 4174 --strictPort",
+                    "dev":  "vite --open",
+                    "build":  "tsc --noEmit \u0026\u0026 vite build",
+                    "demo":  "vite build --mode demo \u0026\u0026 vite preview --mode demo --open",
+                    "proof:edge-cases":  "node scripts/proof-edge-cases.mjs",
+                    "proof:payout":  "node scripts/proof-payout.mjs",
+                    "deploy:payout":  "node scripts/deploy-payout.mjs",
+                    "proof:delegation":  "node scripts/proof-delegation.mjs",
+                    "deploy:delegation":  "node scripts/deploy-delegation.mjs",
+                    "setup":  "node scripts/testnet.mjs setup",
+                    "verify":  "node scripts/testnet.mjs verify",
+                    "transfer":  "node scripts/testnet.mjs transfer",
+                    "prove:invariants":  "node scripts/prove-invariants.mjs"
+                },
+    "overrides":  {
+                      "@stellar/varial-sdk":  {
+                                                  "semver":  "7.8.6"
+                                              }
+                  },
+    "dependencies":  {
+                         "@fontsource-variable/inter":  "5.3.2",
+                         "@stellar/stellar-sdk":  "17.5.0",
+                         "@stellar/varial-sdk":  "7.0.0",
+                         "lucide-react":  "1.93.0",
+                         "papaparse":  "5.7.2",
+                         "react":  "19.3.1",
+                         "react-dom":  "19.3.1",
+                         "smart-account-kit":  "0.11.1"
+                     },
+    "devDependencies":  {
+                            "@types/node":  "22.20.8",
+                            "@types/papaparse":  "5.5.3",
+                            "@types/react":  "19.3.3",
+                            "@types/react-dom":  "19.3.0",
+                            "@vitejs/plugin-react":  "6.3.1",
+                            "typescript":  "7.0.2",
+                            "vite":  "8.4.2"
+                        }
 }
