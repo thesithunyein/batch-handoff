@@ -14,6 +14,7 @@ Batch Handoff connects four tracks from Stellar's '26 Mixtape: **delegated autho
 ## For judges
 
 - **Open a paid receipt.** The owner funded payout `5115447304648815714` in Varial. The bookkeeper sent 2, 3 and 4 test USDC through the smart account. [Live Varial receipt](https://batch-handoff.sithunyein.com/?batch=5115447304648815714)
+- **Prove conservation and failure cases (read-only).** From a clean clone run `npm run prove:invariants`. Expect 4/4 PASSED: owner funding (-9.00 USDC), bookkeeper execution (+9.00 USDC, exact 0 stroop drift), duplicate execution rejected on-chain, missing-trustline atomic rollback failed on-chain.
 - **Run the full flow.** From a clean clone with Node 24 LTS or Node 22 LTS (22.12+), run `npm run demo:fresh`. Open the printed URL and choose **Approve and lock funds**, then **Send payments**. [Setup and expected output](#how-to-run)
 - **Verify the ledger.** Start with the [payout contract](https://stellar.expert/explorer/testnet/contract/CD5XMYBON3N32MMKDECWJ5UFGDZ2APJKHD7YU4AV3CUCKE5WSVJZDY6B), [Varial funding transaction](https://stellar.expert/explorer/testnet/tx/4e7dd0f238caf083a9d366d115f995a99e1c9dcafd62549f223ff83af90e718c) and [Varial execution transaction](https://stellar.expert/explorer/testnet/tx/13282457042ab2068e219253fa77291a222a8717b5275d1fd57acb2f8b963890). The [evidence table](#circle-usdc-evidence) includes separate submitted transactions for duplicate rejection and atomic rollback.
 
