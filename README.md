@@ -13,6 +13,8 @@ Batch Handoff connects four tracks from Stellar's '26 Mixtape: **delegated autho
 
 ## For judges
 
+- **45s demo video:** https://youtu.be/9nr9ZR3nkHU (live receipt, `npm run prove:invariants` 4/4 PASS, and `npm run demo:fresh`)
+
 - **Open a paid receipt.** The owner funded payout `5115447304648815714` in Varial. The bookkeeper sent 2, 3 and 4 test USDC through the smart account. [Live Varial receipt](https://batch-handoff.sithunyein.com/?batch=5115447304648815714)
 - **Prove conservation and failure cases (read-only).** From a clean clone run `npm run prove:invariants`. Expect 4/4 PASSED: owner funding (-9.00 USDC), bookkeeper execution (+9.00 USDC, exact 0 stroop drift), duplicate execution rejected on-chain, missing-trustline atomic rollback failed on-chain.
 - **Run the full flow.** From a clean clone with Node 24 LTS or Node 22 LTS (22.12+), run `npm run demo:fresh`. Open the printed URL and choose **Approve and lock funds**, then **Send payments**. [Setup and expected output](#how-to-run)
